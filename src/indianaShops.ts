@@ -179,7 +179,7 @@ function artwork() {
         (r[0] + 1 + uv.getX(j) * (r[2] - 2)) / 2048,
         1 - (r[1] + 1 + (1 - uv.getY(j)) * (r[3] - 2)) / 2048,
       )
-    add(g, mat, f.at(u, h, v), tint, 1, false)
+    add(g, r === brand ? neon : r === stained ? amberGlass : mat, f.at(u, h, v), tint, 1, false)
   }
   function disc(r: number, fg: string) {
     c.fillStyle = fg
@@ -438,6 +438,10 @@ function artwork() {
     text('BOOK NOOK', 173, 166, 302, 'bold 44px Georgia', '#3e3021')
     text('1933', 173, 247, 198, 'bold 52px Georgia', '#3e3021')
   })
+  const neon = mat.clone()
+  neon.emissiveNode = materialColor.rgb.mul(2.6)
+  const amberGlass = mat.clone()
+  amberGlass.emissiveNode = materialColor.rgb.mul(1.55)
   return { decal, medallion, seal, brand, stained, center, ids, hours, pickup, menu, marker, lewis, stone }
 }
 type Art = ReturnType<typeof artwork>
@@ -900,7 +904,13 @@ function hoagy(art: Art) {
   for (const a of [0, pi]) art.decal(p.face(0, 0, 0, a), art.marker, 0, 1.679, 0.054, 1.076, 0.983)
 }
 function sidewalk(f: Front, art: Art) {
+  const canvas = material(0xa7212a)
   for (const z of [66.739, 68.455]) {
+    const y = level(-34.499, z)
+    const shade = z < 67 ? canvas : white
+    add(new T.CylinderGeometry(.055, .798, .37, 8), shade, [-34.499, y+2.41, z], 1)
+    add(new T.CylinderGeometry(.798, .798, .09, 8), shade, [-34.499, y+2.19, z], 1)
+    box(bronze, -34.499, y+1.65, z, .043, 2.04, .043)
     const t = new Front(-34.499, level(-34.499, z), z, S)
     for (let i = -2; i <= 2; i++)
       t.b(wood, 0, 0.773, i * 0.132, 1.436, 0.071, 0.123, 0.953 + i * 0.072, 0.005)

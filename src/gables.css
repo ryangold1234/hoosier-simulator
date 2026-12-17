@@ -10,3 +10,11 @@
 #gablesMeal button { margin: 8px 3px 0; padding: 10px; background: #a5222d; color:white; border:1px solid #e69176; border-radius:8px; cursor:pointer }
 #gablesMeal button:hover { background:#c43239 }
 #gablesMeal[hidden] { display: none }
+@media (min-width: 920px) {
+  #gablesMeal {
+    left: auto; right: 2vw; bottom: 13vh; transform: none; width: min(310px, 28vw);
+    border-top: 4px solid #b02830; box-shadow: 0 6px 24px #1a070765;
+  }
+  #gablesMeal button { display: block; width: 100%; margin: 8px auto 0; font-weight: 700 }
+  #gablesMeal p { margin: 8px 0 }
+}

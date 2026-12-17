@@ -277,9 +277,11 @@ function openRoom(key:RoomID){
   joinDance.hidden = key !== 'read'
   returnYaw=heading;returnPitch=pitch
   localX=localY=localZ=heading=0
+  if (key === 'gables') localZ = 1.3
   if (key === 'sports' && z < -288.4) localX = 12.8
   if (room && key === 'vid') pool ??= poolTable(room.scene, camera, sound, reset, pose)
   pitch = key === 'media' ? .205 : key === 'cellar' ? -.28 : key === 'vid' ? .34 : key === 'sports' ? .045 : -.07
+  if (key === 'gables') pitch = .105
   lastLocation=0
   pose()
 }
