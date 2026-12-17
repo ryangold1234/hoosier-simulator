@@ -6,6 +6,7 @@ import { add, box, m, material, rail, type Mat, type Point } from './builder'
 import { lettering } from './lettering'
 import { level, randomSource } from './site'
 import { spray, vegetation } from './canopy'
+import { TICKER, tickerBand } from './kelleyTicker'
 
 const pi = Math.PI,
   W = -pi / 2,
@@ -22,6 +23,14 @@ const warm = material(0xffdfa2, '', 0.17)
 warm.emissive.set(0xffdc9d)
 const stone = m.stone,
   glass = m.pane
+// Clear glazing and corridor finishes for the Fee Lane skywalk.
+const clear = material(0x91abbd, '', 0.109, 0.42)
+clear.transparent = true
+clear.opacity = 0.24
+clear.depthWrite = false
+clear.envMapIntensity = 1.4
+const hall = material(0xece7dc, '', 0.8)
+const terrazzo = material(0x2b3448, '', 0.35, 0.05)
 
 export function kelley(root: T.Group) {
   const print = lettering(),
@@ -88,7 +97,12 @@ export function kelley(root: T.Group) {
     function light(u: number, lo: number, hi: number, w: number, n: number, transom = 0, mat = glass, v = 0) {
       const h = hi - lo,
         y = (hi + lo) / 2
-      b(m.iron, u, y, v + 0.04, w + 0.07, h + 0.09, 0.08, 0.65)
+      if (mat === clear)
+        for (const k of [-1, 1]) {
+          b(m.iron, u + (k * (w + 0.01)) / 2, y, v + 0.04, 0.08, h + 0.09, 0.08, 0.65)
+          b(m.iron, u, y + (k * (h + 0.03)) / 2, v + 0.04, w + 0.07, 0.06, 0.08, 0.65)
+        }
+      else b(m.iron, u, y, v + 0.04, w + 0.07, h + 0.09, 0.08, 0.65)
       b(mat, u, y, v + 0.085, w - 0.11, h - 0.1, 0.036, 0.68 + random() * 0.6)
       for (let j = 0; j <= n; j++) {
         const edge = !j || j === n
@@ -385,36 +399,140 @@ export function kelley(root: T.Group) {
     f.b(slate, 0, 8.83, 0.09, 27.19, 1.75, 0.22)
     for (let i = -13; i <= 13; i++) f.b(zinc, i, 8.83, 0.22, 0.086, 1.74, 0.18)
   }
-  // Elevated connection to Godfrey. Keep the full road and both walks
-  // open underneath, with the deep bearing piers only at the two ends.
-  mass(639, 681.48, -666.19, -652.04, 10.43, 4.67)
-  for (const z of [-652.06, -666.18]) {
-    const f = face(660.23, z, z > -660 ? S : N)
-    f.b(stone, 0, 4.78, 0.11, 42.54, 0.46, 0.34, 0.91)
-    f.b(bronze, 0, 5.24, 0.134, 42.54, 0.25, 0.28)
-    f.b(stone, 0, 10.18, 0.135, 42.84, 0.22, 0.51)
-    f.b(bronze, 0, 9.84, 0.098, 42.51, 0.13, 0.32)
-    for (let i = 0; i < 6; i++) {
-      const u = (i - 2.5) * 6.15
-      f.light(u, 5.55, 9.58, z > -660 ? 5.61 : 4.12, 4, 0.84)
+  // Elevated connection to Godfrey: two stories over Fee Lane on a shallow
+  // segmental arch, split face end piers, and a smooth panel carved INDIANA
+  // UNIVERSITY above the seal. Openings follow Ryan's photos of the south
+  // face (Dec 2026). The north face repeats them without the panel. The
+  // shell is hollow with clear glass: from Tenth Street you look into the
+  // upper corridor and see the stock ticker along the top of the far wall.
+  const deck = 4.67,
+    roof = 12.6,
+    x0 = 639,
+    x1 = 681.48,
+    zs = -652.04,
+    zn = -666.19,
+    lower = [6.1, 7.75],
+    upper = [9.4, 10.9],
+    mid = 8.8,
+    ceiling = roof - 0.6
+  const lowerLights = [
+    [-14.4, 2.6, 1],
+    [-9.4, 5.6, 2],
+    [-3.8, 2.6, 1],
+    [9.6, 5.4, 3],
+    [16.0, 2.4, 1],
+  ]
+  const upperLights = [
+    [-9.4, 13.6, 5],
+    [0.9, 3.4, 1],
+    [9.8, 12.6, 5],
+  ]
+  const cx = (x0 + x1) / 2,
+    len = x1 - x0,
+    cz = (zs + zn) / 2,
+    depth = zs - zn
+  box(stone, cx, y0 + deck + 0.3, cz, len, 0.6, depth, 0, 1, 0, 2.1)
+  box(stone, cx, y0 + mid, cz, len, 0.44, depth - 0.5, 0, 1, 0, 2.1)
+  box(stone, cx, y0 + (ceiling + roof) / 2, cz, len, roof - ceiling, depth, 0, 1, 0, 2.1)
+  box(m.white, cx, y0 + roof - 0.14, cz, len + 0.22, 0.3, depth + 0.22)
+  box(m.cast, cx, y0 + roof + 0.03, cz, len - 0.52, 0.09, depth - 0.52)
+  for (const x of [x0 + 0.15, x1 - 0.15]) box(hall, x, y0 + (deck + roof) / 2, cz, 0.3, roof - deck, depth - 0.1)
+  // Navy terrazzo with cream inlay strips and a white ceiling with light
+  // strips, after the Kelley virtual tour photo of the corridor.
+  for (const [floor, top] of [
+    [deck + 0.6, mid - 0.22],
+    [mid + 0.22, ceiling],
+  ]) {
+    box(terrazzo, cx, y0 + floor + 0.01, cz, len - 0.6, 0.02, depth - 0.6)
+    for (const k of [-1, 1]) box(m.white, cx, y0 + floor + 0.015, cz + k * 1.4, len - 0.6, 0.02, 0.16)
+    for (let i = 0; i < 11; i++) box(m.white, x0 + 2 + i * 3.85, y0 + floor + 0.015, cz, 0.16, 0.02, 2.8)
+    box(hall, cx, y0 + top - 0.01, cz, len - 0.6, 0.02, depth - 0.6)
+    for (let i = 0; i < 9; i++) box(warm, x0 + 3 + i * 4.6, y0 + top - 0.04, cz, 1.2, 0.04, 0.22)
+  }
+  // Segmental arch under the span, springing at the inner faces of the piers.
+  {
+    const f = face(660.23, zs, S)
+    const arch = new T.Shape()
+    arch.moveTo(-18.7, 3.4)
+    arch.quadraticCurveTo(0, 5.8, 18.7, 3.4)
+    arch.lineTo(18.7, deck + 0.05)
+    arch.lineTo(-18.7, deck + 0.05)
+    arch.closePath()
+    f.shape(stone, arch, -depth / 2, depth - 0.02)
+  }
+  for (const z of [zs, zn]) {
+    const south = z === zs
+    const f = face(660.23, z, south ? S : N)
+    const half = len / 2,
+      shift = (cx - 660.23) * (south ? 1 : -1)
+    // Long wall, 0.3 m thick, cut around each window.
+    const wall = (u0: number, u1: number, lo: number, hi: number) => {
+      if (u1 - u0 < 0.01 || hi - lo < 0.01) return
+      f.b(stone, (u0 + u1) / 2, (lo + hi) / 2, -0.15, u1 - u0, hi - lo, 0.3)
+      f.b(hall, (u0 + u1) / 2, (lo + hi) / 2, -0.31, u1 - u0, hi - lo, 0.02)
     }
+    wall(shift - half, shift + half, deck, lower[0])
+    wall(shift - half, shift + half, lower[1], upper[0])
+    wall(shift - half, shift + half, upper[1], roof)
+    for (const [band, lights] of [
+      [lower, lowerLights],
+      [upper, upperLights],
+    ] as const) {
+      let at = shift - half
+      for (const [u, w] of lights) {
+        wall(at, u - w / 2 - 0.04, band[0], band[1])
+        at = u + w / 2 + 0.04
+      }
+      wall(at, shift + half, band[0], band[1])
+    }
+    for (const [u, w, n] of lowerLights) f.light(u, lower[0], lower[1], w, n, 0, clear, -0.12)
+    for (const [u, w, n] of upperLights) f.light(u, upper[0], upper[1], w, n, 0, clear, -0.12)
+    // Split face course between the stories and smooth parapet panels.
+    for (let i = 0; i < 26; i++) {
+      const u = -17.2 + i * 1.376
+      if (south && Math.abs(u - 0.9) < 3.0) continue
+      f.b(stone, u, 8.85, 0.05, 1.34, 0.5, 0.12, 0.8 + random() * 0.14)
+    }
+    for (let i = 0; i < 12; i++) f.b(stone, -16.9 + i * 3.07, 11.75, 0.03, 3.03, 1.6, 0.08, 1.06)
+    f.b(stone, 0, roof - 0.12, 0.12, 42.84, 0.24, 0.38, 1.1)
+    f.b(stone, 0, 3.6, 0.04, 37.4, 0.1, 0.1, 1.05)
+    if (south) {
+      f.b(stone, 0.9, 7.6, 0.06, 5.6, 3.3, 0.14, 1.12)
+      f.text('INDIANA', 0.9, 8.55, 0.14, 3.4, 0.62, '#dcd6c8', '#6f685c', 'bold 84px Georgia')
+      f.text('UNIVERSITY', 0.9, 7.85, 0.14, 4.6, 0.6, '#dcd6c8', '#6f685c', 'bold 84px Georgia')
+      add(new T.CylinderGeometry(0.58, 0.58, 0.05, 40).rotateX(pi / 2), stone, f.p(0.9, 6.75, 0.14), 1.0)
+      add(new T.TorusGeometry(0.5, 0.035, 6, 40), stone, f.p(0.9, 6.75, 0.17), 0.8)
+      add(new T.TorusGeometry(0.36, 0.025, 6, 40), stone, f.p(0.9, 6.75, 0.17), 0.8)
+    }
+    // End piers: smooth and split face courses alternate up the full height.
     for (const x of [640.51, 679.58]) {
-      const u = (x - 660.23) * (z > -660 ? 1 : -1)
-      f.b(stone, u, 3.35, 0.23, 1.71, 14.39, 0.76, 0.91)
-      f.b(stone, u, 4.02, 0.27, 2.56, 1.12, 0.97)
+      const u = (x - 660.23) * (south ? 1 : -1)
+      f.b(stone, u, (roof + 0.3 - 3.85) / 2, 0.23, 1.71, roof + 0.3 + 3.85, 0.76, 0.95)
+      for (let y = -3.4; y < roof - 0.3; y += 1.25)
+        f.b(stone, u, y + 0.3, 0.63, 1.75, 0.58, 0.08, 0.78 + random() * 0.12)
       f.b(stone, u, -0.51, 0.61, 2.26, 2.83, 0.54)
-      f.b(stone, u, 10.75, 0.24, 2.09, 0.2, 0.92)
+      f.b(stone, u, roof + 0.32, 0.24, 2.09, 0.2, 0.92)
+    }
+    // Scrolling ticker. Placement lives in TICKER (kelleyTicker.ts).
+    if (TICKER.faces.includes(south ? 'south' : 'north')) {
+      const inside = TICKER.where === 'inside'
+      const h = inside ? TICKER.insideHeight : TICKER.outsideHeight,
+        v = inside ? -0.32 : 0.15,
+        reach = (inside ? half - 0.3 : 18.0) - TICKER.margin,
+        c = inside ? shift : 0
+      const outward: [number, number] = south ? [0, 1] : [0, -1]
+      tickerBand(f.p(c - reach, h, v), f.p(c + reach, h, v), inside ? [-outward[0], -outward[1]] : outward)
     }
   }
   for (const x of [640.43, 649.36, 657.27, 665.02]) {
     const d = x < 644 ? 6.46 : 3.49
-    box(bronze, x, y0 + 10.65, -659.15, 1.81, 0.44, d + 0.16)
+    box(bronze, x, y0 + roof + 0.22, -659.15, 1.81, 0.44, d + 0.16)
     for (const k of [-1, 1]) {
-      add(new T.BoxGeometry(0.99, 0.14, d).rotateZ(-k * 0.39), glass, [x + k * 0.424, y0 + 11.02, -659.15])
+      add(new T.BoxGeometry(0.99, 0.14, d).rotateZ(-k * 0.39), glass, [x + k * 0.424, y0 + roof + 0.59, -659.15])
       for (let j = 0; j < 5; j++)
         add(new T.BoxGeometry(1.03, 0.168, 0.071).rotateZ(-k * 0.39), zinc, [
           x + k * 0.424,
-          y0 + 11.03,
+          y0 + roof + 0.6,
           -659.15 + d * (j / 4 - 0.5),
         ])
     }

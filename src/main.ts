@@ -40,6 +40,7 @@ import { arboretum, carillon } from './arboretum'
 import { arboretumView, carillonView, gateX, gateZ, towerX, towerZ } from './arboretumSite'
 import { tenthStreet } from './tenth'
 import { kelley } from './kelley'
+import { godfrey } from './godfrey'
 import { oneill } from './oneill'
 import './style.css'
 import { textureResidency } from './textureResidency'
@@ -1620,6 +1621,7 @@ async function init() {
   register(769, -636, oneill)
   register(697, -656, (root) => {
     kelley(root)
+    godfrey(root)
     tenthStreet()
   })
   register(gateX, gateZ, arboretum)
