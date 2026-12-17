@@ -382,23 +382,10 @@ export function kelley(root: T.Group) {
   }
   rows(face(681.46, -659.99, W), 20.06, 4, 4.31, 1)
   rows(face(681.46, -659.99, W), 20.06, 4, 14.81, 1, 10.86)
-  // Low rear classroom block and its roof service wing.
+  // Low link between the lecture halls and the Prebys Center. Prebys itself
+  // is built in northQuad.ts.
   mass(690.63, 718.66, -721.24, -710.78, 8)
-  mass(676.96, 720.18, -740.98, -721.23, 7.92)
-  mass(690.74, 717.14, -754.05, -740.91, 7.8)
-  mass(685.86, 691.05, -748.89, -740, 7.73)
-  mass(676.91, 704.02, -738.11, -728.26, 9.92, 7.82)
-  rows(face(676.96, -731.1, W), 19.75, 4, 7.92, 2)
-  rows(face(683.73, -721.23, S), 13.52, 3, 7.92, 2)
   rows(face(690.63, -716.08, W), 10.32, 2, 8, 2)
-  rows(face(720.18, -731.1, E), 19.75, 4, 7.92, 2)
-  rows(face(717.14, -747.53, E), 13.04, 3, 7.8, 2)
-  rows(face(703.94, -754.05, N), 26.4, 6, 7.8, 2)
-  for (const side of [-1, 1]) {
-    const f = face(690.465, side > 0 ? -728.26 : -738.11, side > 0 ? S : N)
-    f.b(slate, 0, 8.83, 0.09, 27.19, 1.75, 0.22)
-    for (let i = -13; i <= 13; i++) f.b(zinc, i, 8.83, 0.22, 0.086, 1.74, 0.18)
-  }
   // Elevated connection to Godfrey: two stories over Fee Lane on a shallow
   // segmental arch, split face end piers, and a smooth panel carved INDIANA
   // UNIVERSITY above the seal. Openings follow Ryan's photos of the south
