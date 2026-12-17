@@ -3,6 +3,7 @@
 import fs from 'node:fs/promises'
 import { createServer } from 'vite'
 import { MeshoptSimplifier as simplify } from 'three/addons/libs/meshopt_simplifier.module.js'
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import assert from 'node:assert/strict'
 
 const vite = await createServer({
@@ -133,6 +134,7 @@ try {
   records[1] = centres.length
   console.log('Occupied stalls', centres.length)
   await simplify.ready
+  await MeshoptDecoder.ready
   for (const model of carModels) {
     const file = await fs.readFile('public/life/' + model + '.glb')
     const end = 20 + file.readUInt32LE(12)
@@ -141,11 +143,21 @@ try {
     function attribute(id, Type, size) {
       const attr = glb.accessors[id],
         view = glb.bufferViews[attr.bufferView]
-      const start = file.byteOffset + end + 8 + view.byteOffset + (attr.byteOffset || 0)
       const stride = (view.byteStride || size * 4) / 4
+      // Car models carry EXT_meshopt_compression: unpack the view first.
+      const packed = view.extensions?.EXT_meshopt_compression
+      let source = file.buffer,
+        start = file.byteOffset + end + 8 + view.byteOffset + (attr.byteOffset || 0)
+      if (packed) {
+        const out = new Uint8Array(packed.count * packed.byteStride)
+        const at = file.byteOffset + end + 8 + packed.byteOffset
+        MeshoptDecoder.decodeGltfBuffer(out, packed.count, packed.byteStride, new Uint8Array(file.buffer, at, packed.byteLength), packed.mode, packed.filter || 'NONE')
+        source = out.buffer
+        start = attr.byteOffset || 0
+      }
       const data = new Type(attr.count * size)
       for (let n = 0; n < attr.count; n++)
-        data.set(new Type(file.buffer, start + n * stride * 4, size), n * size)
+        data.set(new Type(source, start + n * stride * 4, size), n * size)
       return data
     }
     const pos = attribute(mesh.attributes.POSITION, Float32Array, 3)

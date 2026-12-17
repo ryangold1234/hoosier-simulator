@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises'
 import * as T from 'three/webgpu'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { createServer } from 'vite'
 import assert from 'node:assert/strict'
 globalThis.self = globalThis
@@ -15,7 +16,7 @@ try {
   for (const outfit of ['hoodie', 'hiker'])
     for (const kind of ['scooter', 'laptop', 'book']) {
       const rig = (
-        await new GLTFLoader().parseAsync(
+        await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(
           new Uint8Array(await fs.readFile('public/life/' + outfit + '.glb')).buffer,
           '',
         )

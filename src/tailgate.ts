@@ -1,5 +1,5 @@
 import * as T from 'three/webgpu'
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { gltfLoader } from './gltf'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
 import { kit } from './life'
 import { gameBall } from './kickingBall'
@@ -318,7 +318,7 @@ export function tailgate(root: T.Group, refreshShadows?: () => void) {
 
   // Fetch and pose one source mesh per wardrobe. The rig, fixed pose and
   // texture variants are retained across visits, outside the campus walk.
-  const loader = new GLTFLoader()
+  const loader = gltfLoader()
   const crowd: { actor: T.Object3D; pass: boolean; animate: (t: number) => void }[] = []
   const assets = ['white-suv', 'red-sedan-car', 'blue-crossover-suv']
   const fail = (e: unknown) => console.warn('Tailgate model unavailable', e)

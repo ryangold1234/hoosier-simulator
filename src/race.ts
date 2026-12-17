@@ -1,5 +1,5 @@
 import * as T from 'three/webgpu'
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { gltfLoader } from './gltf'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 // @ts-expect-error Three ships the WebAssembly simplifier without declarations.
@@ -620,7 +620,7 @@ function peloton(parent: T.Group, source: T.Group) {
 
 export function race(group: T.Group, status: (ready: boolean) => void) {
   let tick: ReturnType<typeof peloton> | undefined
-  void Promise.all([new GLTFLoader().loadAsync('/life/cyclist.glb'), MeshoptSimplifier.ready])
+  void Promise.all([gltfLoader().loadAsync('/life/cyclist.glb'), MeshoptSimplifier.ready])
     .then(([gltf]) => {
       tick = peloton(group, gltf.scene)
       status(true)
