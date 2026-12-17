@@ -111,6 +111,10 @@ Sound starts off on each page load. Listen for footsteps, birds, wind and crowd 
 
 [Watch from the sideline](https://iu-sim.vercel.app/?view=8). The simulated game follows a shared clock and a repeating playbook. Walk or drag to look around and select **Follow play** to track the ball again. Start the five-kick challenge with **F** or **Kick field goals**. The match continues for everyone else while you kick. Select **Sideline** or press **Esc** to return to your spot. **E** takes you back to the south entrance.
 
+### Touring Hodge Hall
+
+[Walk into Hodge](https://iu-sim.vercel.app/?place=HODGE) through the Fee Lane portico with **E**. Press **N** or **Start** to follow the stops of [Kelley's accessible virtual tour](https://kelley.iu.edu/undergraduate/admissions/virtual-tour/accessible-virtual-tour.html) in order: the Commons, the first floor (video board, K-Cove, newsstand, café, Balance Room, Business/SPEA Library), the second floor (Prebys, classroom 2075, the Fee Lane bridge, Marketing) and the third floor (Aron Investment Center, Advising, Study Abroad and Honors). **B** goes back. Any movement key hands control back to you. The rooms are modelled by hand from public photos; the floor plan, room sizes and the Aron room's position are estimates.
+
 ### Visiting Ballantine Hall
 
 [Walk up the west steps](https://iu-sim.vercel.app/?view=70), [start in the stairwell](https://iu-sim.vercel.app/?view=73) or [see the spinning globe](https://iu-sim.vercel.app/?view=72). From the lobby, take the left flight, cross the landing, and return on the right. The third floor has an open classroom. The interior layout is an interpretation.

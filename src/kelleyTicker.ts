@@ -117,7 +117,8 @@ function board() {
 }
 
 let shared: { mat: T.MeshStandardNodeMaterial; aspect: number } | undefined
-function led() {
+// The Hodge interior (hodge.ts) mounts the same scrolling board in its own scene.
+export function led() {
   if (shared) return shared
   const { map, aspect } = board()
   const mat = material(0xffffff, '', 0.42, 0)
