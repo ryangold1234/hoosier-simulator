@@ -31,8 +31,17 @@ export type MapData = {
   woods: Poly[]
   water: Poly[]
   trees: Poly
+  // [east, south, kind, DBH inches] from the IU campus tree inventory.
+  inventory?: Poly
 }
 export const unit = 112
+// Kinds: 0 shade tree, 1 small flowering tree, 2 conifer, 3 narrow or weeping.
+export function readTrees(buffer: ArrayBuffer): Poly {
+  const view = new DataView(buffer), trees: Poly = []
+  for (let i = 0; i + 6 <= buffer.byteLength; i += 6)
+    trees.push([view.getInt16(i, true) / 8, view.getInt16(i + 2, true) / 8, view.getUint8(i + 4), view.getUint8(i + 5)])
+  return trees
+}
 export const cell = (x: number, z: number) => Math.floor(x / unit) + 128 * Math.floor(z / unit)
 export type District = {
   surface?: Surfaces
@@ -43,6 +52,9 @@ export type District = {
   fields: Poly[]
   water: Poly[]
   trees: Poly
+  // Tiles covered by the IU tree inventory draw only surveyed trees,
+  // plus filler inside mapped woods.
+  surveyed?: boolean
   obstacles: Poly[]
   approaches?: [number,number,number,number][]
 }
@@ -150,6 +162,8 @@ export async function loadWorld(withParking = true) {
     fetch('/surfaces.bin').then((r) => r.arrayBuffer()),
     fetch('/walks.bin').then((r) => r.arrayBuffer()),
   ])
+  const inventory = await fetch('/trees.bin').then(r => r.ok ? r.arrayBuffer() : new ArrayBuffer(0))
+    .catch(error => { console.warn('Tree inventory unavailable', error); return new ArrayBuffer(0) })
   if (heights.byteLength !== 1088 * 896 * 2) throw Error('Invalid height grid')
   attachStreets(data, await streets)
   data.surfaces = readSurfaces(vector, unit)
@@ -165,7 +179,16 @@ export async function loadWorld(withParking = true) {
   const interior = new Map<Poly, Poly[]>()
   for (const p of connections) data.roads.push({ name: '', type: 'footway', p })
   for (const r of data.roads) index(r.p, 10, (d) => d.roads.push(r))
-  for (const [x, z] of data.trees) region(Math.floor(x / unit), Math.floor(z / unit)).trees.push([x, z])
+  const surveyed = readTrees(inventory)
+  for (const t of surveyed) region(Math.floor(t[0] / unit), Math.floor(t[1] / unit)).trees.push(t)
+  for (const d of districts.values()) d.surveyed = d.trees.length >= 6
+  // OpenStreetMap repeats many inventory trees a metre or two away.
+  // Keep the mapped trees off campus, along Kirkwood and in the neighborhoods.
+  for (const [x, z] of data.trees) {
+    const d = region(Math.floor(x / unit), Math.floor(z / unit))
+    if (!d.trees.some(t => Math.abs(t[0] - x) < 5 && Math.abs(t[1] - z) < 5)) d.trees.push([x, z])
+  }
+  data.inventory = surveyed
   for (const k of ['woods', 'water', 'fields'] as const)
     for (const p of data[k])
       index(p, 1, (d) => {

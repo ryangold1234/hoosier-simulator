@@ -69,7 +69,7 @@ function shoots(dense:boolean){
  return map
 }
 const maps: T.Texture[]=[]
-export function vegetation(dense=false){
+export function vegetation(dense=false,evergreen=false){
  const index=Number(dense)
  const mat=new T.MeshLambertNodeMaterial({
    map: maps[index]??=shoots(dense),side:T.DoubleSide,alphaToCoverage:true,alphaTest:.18,vertexColors:true
@@ -81,7 +81,8 @@ export function vegetation(dense=false){
  // alpha, per-shoot instance colors and fine vein contrast intact.
  const grove=positionWorld.x.mul(.253).add(positionWorld.z.mul(.37)).add(positionWorld.y.mul(.16)).sin()
  const ochre=vec3(1.97,grove.mul(.252).add(.435),.36)
- mat.colorNode=materialColor.mul(vec4(mix(vec3(1),ochre,autumn),1))
+ // Spruce, pine and hemlock keep their needles through the fall.
+ mat.colorNode=evergreen?materialColor:materialColor.mul(vec4(mix(vec3(1),ochre,autumn),1))
  const scatter=positionWorld.sub(cameraPosition).normalize().dot(sunDirection).max(0).pow(4)
  mat.emissiveNode=diffuseColor.rgb.mul(vec3(.87,1,.53)).mul(scatter.mul(.73).add(.21)).mul(leafLight)
  return mat

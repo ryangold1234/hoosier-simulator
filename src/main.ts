@@ -1,3 +1,4 @@
+import {entryY as gablesEntryY} from './gablesLevels'
 import { studioName, staffHeight } from './studioSite'
 import { alleyFront, cellarFront } from './kirkwoodBars'
 import { walnutNames, walnutPins, walnutDoor } from './walnutSite'
@@ -60,6 +61,7 @@ import { openMap } from './map'
 import { clearGuide } from './mapGuide'
 import { auditoriumView, loadWorld, landing, walkLift, districtName, type MapData } from './world'
 import { streamedWorld } from './districts'
+import { farField } from './farField'
 import { stadium } from './stadium'
 import { football } from './football'
 import { createLiveFootball } from './liveFootball'
@@ -192,6 +194,7 @@ const scene = new T.Scene(),
   camera = new T.PerspectiveCamera(64, 1, 0.06, 376)
 const focus = focusRay(scene)
 let atmosphere: ReturnType<typeof daylight>
+let far: ReturnType<typeof farField> | undefined
 let baked = false
 let renderer: T.WebGPURenderer
 let residency: ReturnType<typeof textureResidency>
@@ -216,14 +219,15 @@ const nicksView=[-184.51,-6.7,0,9]
 const roomNames = {
   ...walnutNames,
   nicks:'Nick’s English Hut', union:'Indiana Memorial Union', dorm:'McNutt Quadrangle',
-  media:'The Media School', wright:'Wright Dining Hall', read:'Read Hall',
+  gables:'BuffaLouie’s · The Gables', media:'The Media School', wright:'Wright Dining Hall', read:'Read Hall',
 }
 type RoomID = keyof typeof roomNames
-const entryNames = { ...walnutNames, nicks:'Nick’s', union:'IMU', dorm:'McNutt', media:'Media School', wright:'Wright dining', read:'Read Hall party' }
+const entryNames = { ...walnutNames, gables:'BuffaLouie’s', nicks:'Nick’s', union:'IMU', dorm:'McNutt', media:'Media School', wright:'Wright dining', read:'Read Hall party' }
 const residenceCodes = { dorm: 'BL439', wright: 'BL237', read: 'BL227' }
 const residenceDoors = new Map<RoomID, number[]>()
 function interiorShortcut(id?: string): RoomID | undefined {
   if (id && Object.hasOwn(walnutNames,id.toLowerCase())) return id.toLowerCase() as keyof typeof walnutNames
+  if (id === 'GABLES') return 'gables'
   if (id === 'WRIGHT') return 'wright'
   if (id === 'READ') return 'read'
   if (id === 'IMU') return 'union'
@@ -245,6 +249,8 @@ let room:Interior|undefined, roomID:RoomID|undefined
 let localX=0,localY=0,localZ=0,returnYaw=0,returnPitch=0
 function roomDoor():RoomID|undefined {
   if(!outdoors())return
+  // Gables facade is at x = -35.3 and the Indiana Ave curb near x = -33. Only the sidewalk in front of the doors counts.
+  if (x > -36 && x < -32.4 && Math.abs(z - 63.6) < 3.2) return 'gables'
   if(Math.abs(x-206.84)<4.3 && z>=-200 && z< -158)return 'union'
   for (const [key, view] of residenceDoors)
     if (Math.hypot(x - view[0], z - view[1]) < (key === 'dorm' ? 22 : 16)) return key
@@ -275,9 +281,11 @@ function openRoom(key:RoomID){
   joinDance.hidden = key !== 'read'
   returnYaw=heading;returnPitch=pitch
   localX=localY=localZ=heading=0
+  if (key === 'gables') { localZ = 5.02; localY = gablesEntryY }
   if (key === 'sports' && z < -288.4) localX = 12.8
   if (room && key === 'vid') pool ??= poolTable(room.scene, camera, sound, reset, pose)
   pitch = key === 'media' ? .205 : key === 'cellar' ? -.28 : key === 'vid' ? .34 : key === 'sports' ? .045 : -.07
+  if (key === 'gables') pitch = .19
   lastLocation=0
   pose()
 }
@@ -825,6 +833,7 @@ function groupSpot():Spot{
  }
 }
 function roomView(id: RoomID) {
+  if (id === 'gables') return [-34.2, 62.6, 270, 9]
   const stop = walnutPins.find(p => p.id === id)
   if (stop) return stop.view
   if(id==='media')return franklinView
@@ -1112,7 +1121,7 @@ function events() {
     b.onclick=()=>{
       const [u,v,yaw,tilt]=site
       jump(u,v,yaw,tilt)
-      if (interior && (interior === 'wright' || interior === 'read' || Object.hasOwn(walnutNames,interior))) openRoom(interior)
+      if (interior && (interior === 'gables' || interior === 'wright' || interior === 'read' || Object.hasOwn(walnutNames,interior))) openRoom(interior)
       settings.close()
     }
   })
@@ -1436,7 +1445,10 @@ function frame(t: number) {
   const interior = officeY !== undefined || inMarathon(x,z)
   const traffic = tick?.(reduced.checked ? 0 : dt, camera, budget.tier, interior)
   sound.vehicles(interior || upstairs || tour?.flying || ballantineY !== undefined ? undefined : traffic, x, z, heading)
-  renderer.render(scene, camera)
+  // Past the streamed tiles, a cheap far layer keeps the skyline, treeline
+  // and ground in view. Its cut follows how far the current tier streams.
+  if (far) far.draw(renderer, scene, camera, phone || budget.tier === 2 ? 175 : budget.tier === 1 ? 260 : 330)
+  else renderer.render(scene, camera)
   photo.capture()
 }
 // Yield a complete paint between expensive first-frame passes so Safari
@@ -1748,6 +1760,7 @@ async function init() {
   atmosphere.position.copy(camera.position)
   scene.add(atmosphere)
   scene.fogNode = aerialPerspective()
+  far = farField(data, atmosphere)
   let refreshProbe = () => {}
   dayTime.onchange = () => {
     applyTime()
@@ -1831,6 +1844,7 @@ async function init() {
         pool:()=>pool?.snapshot(),
         jump,
         diagnostics,
+        far: () => far && { triangles: far.triangles },
         hoops: () => hoops?.snapshot(),
         sprint,
         tour,

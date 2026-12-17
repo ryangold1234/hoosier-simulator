@@ -179,12 +179,12 @@ function artwork() {
         (r[0] + 1 + uv.getX(j) * (r[2] - 2)) / 2048,
         1 - (r[1] + 1 + (1 - uv.getY(j)) * (r[3] - 2)) / 2048,
       )
-    add(g, mat, f.at(u, h, v), tint, 1, false)
+    add(g, r === brand ? neon : r === stained ? amberGlass : mat, f.at(u, h, v), tint, 1, false)
   }
-  function disc(r: number, fg: string) {
+  function disc(r: number, fg: string, x = 0) {
     c.fillStyle = fg
     c.beginPath()
-    c.arc(0, 0, r, 0, pi * 2)
+    c.arc(x, 0, r, 0, pi * 2)
     c.fill()
   }
   function ring(t: string, r: number, size: number, fg: string, top = true) {
@@ -255,37 +255,69 @@ function artwork() {
     c.restore()
     for (const x of [-202, 202]) text('★', x, 0, 47, 'bold 42px Arial')
   })
+  // Matches the BuffaLouie's crest Ryan confirmed on Dec 17, 2026: blue ring
+  // with white lettering on top and bottom, a dot on each side, white centre,
+  // Grandpa Lou in a dark jacket with a red bow tie and a cigar.
   const seal = cell(512, 0, 512, 512, () => {
     c.translate(256, 256)
-    disc(249, '#b59d60')
-    disc(240, '#253e75')
-    disc(170, '#ede5d1')
-    ring('BUFFALOUIE’S', 204, 36, '#ffebbd')
-    ring('BLOOMINGTON', 206, 36, '#fffada', false)
-    c.fillStyle = '#34415c'
+    disc(250, '#2f5f98')
+    disc(243, '#ffffff')
+    disc(236, '#3d6ca5')
+    ring('WORLD’S BEST WINGS', 200, 31, '#ffffff')
+    ring('WORLD’S BEST COLLEGE', 204, 29, '#ffffff', false)
+    for (const x of [-203, 203]) disc(9, '#ffffff', x)
+    disc(168, '#2f5f98')
+    disc(162, '#ffffff')
+    // Dark jacket with blue shading and white shirt front.
+    c.fillStyle = '#1c1c22'
     c.beginPath()
-    c.moveTo(-113, 98)
-    c.lineTo(-60, 43)
-    c.lineTo(0, 69)
-    c.lineTo(61, 43)
-    c.lineTo(115, 98)
-    c.lineTo(48, 140)
-    c.lineTo(-43, 140)
+    c.moveTo(-122, 120)
+    c.lineTo(-70, 40)
+    c.lineTo(0, 62)
+    c.lineTo(70, 40)
+    c.lineTo(122, 120)
+    c.lineTo(48, 156)
+    c.lineTo(-48, 156)
+    c.closePath()
+    c.fill()
+    c.fillStyle = '#3d6ca5'
+    c.fillRect(-100, 96, 44, 50)
+    c.fillRect(56, 96, 44, 50)
+    c.fillStyle = '#ffffff'
+    c.beginPath()
+    c.moveTo(-26, 60)
+    c.lineTo(26, 60)
+    c.lineTo(0, 150)
     c.closePath()
     c.fill()
     c.save()
-    c.translate(0, -14)
-    disc(66, '#cda77c')
-    disc(51, '#e4c7a2')
-    c.fillStyle = '#462f25'
-    c.fillRect(-54, -33, 109, 15)
-    c.fillRect(-39, 12, 78, 12)
-    c.fillStyle = '#fff'
-    c.fillRect(-51, -11, 38, 18)
-    c.fillRect(12, -11, 38, 18)
+    c.translate(0, -22)
+    disc(66, '#e9c3a4')
+    disc(56, '#f3d4b8')
+    c.fillStyle = '#2b2523'
+    c.fillRect(-70, -20, 16, 34)
+    c.fillRect(54, -20, 16, 34)
+    c.fillRect(-36, -14, 22, 6)
+    c.fillRect(14, -14, 22, 6)
     c.restore()
-    c.fillStyle = '#aa2236'
-    c.fillRect(-17, 56, 34, 80)
+    // Red bow tie and the cigar.
+    c.fillStyle = '#b5202e'
+    c.beginPath()
+    c.moveTo(0, 66)
+    c.lineTo(-36, 48)
+    c.lineTo(-36, 86)
+    c.closePath()
+    c.moveTo(0, 66)
+    c.lineTo(36, 48)
+    c.lineTo(36, 86)
+    c.closePath()
+    c.fill()
+    c.save()
+    c.translate(16, 14)
+    c.rotate(0.55)
+    c.fillStyle = '#7a3f22'
+    c.fillRect(0, -6, 54, 12)
+    c.restore()
   })
   const brand = cell(1024, 0, 1024, 561, () => {
     c.shadowColor = '#511724'
@@ -304,7 +336,7 @@ function artwork() {
     c.bezierCurveTo(-257, 184, 246, 24, 404, 121)
     c.stroke()
     c.restore()
-    text('At the', 486, 496, 371, 'italic bold 104px Georgia', '#ff7358')
+    text('At The', 486, 496, 371, 'italic bold 104px Georgia', '#ff7358')
   })
   const stained = cell(0, 520, 1018, 416, () => {
     const rng = randomSource(409)
@@ -438,6 +470,10 @@ function artwork() {
     text('BOOK NOOK', 173, 166, 302, 'bold 44px Georgia', '#3e3021')
     text('1933', 173, 247, 198, 'bold 52px Georgia', '#3e3021')
   })
+  const neon = mat.clone()
+  neon.emissiveNode = materialColor.rgb.mul(2.6)
+  const amberGlass = mat.clone()
+  amberGlass.emissiveNode = materialColor.rgb.mul(1.55)
   return { decal, medallion, seal, brand, stained, center, ids, hours, pickup, menu, marker, lewis, stone }
 }
 type Art = ReturnType<typeof artwork>
@@ -900,7 +936,13 @@ function hoagy(art: Art) {
   for (const a of [0, pi]) art.decal(p.face(0, 0, 0, a), art.marker, 0, 1.679, 0.054, 1.076, 0.983)
 }
 function sidewalk(f: Front, art: Art) {
+  const canvas = material(0xa7212a)
   for (const z of [66.739, 68.455]) {
+    const y = level(-34.499, z)
+    const shade = z < 67 ? canvas : white
+    add(new T.CylinderGeometry(.055, .798, .37, 8), shade, [-34.499, y+2.41, z], 1)
+    add(new T.CylinderGeometry(.798, .798, .09, 8), shade, [-34.499, y+2.19, z], 1)
+    box(bronze, -34.499, y+1.65, z, .043, 2.04, .043)
     const t = new Front(-34.499, level(-34.499, z), z, S)
     for (let i = -2; i <= 2; i++)
       t.b(wood, 0, 0.773, i * 0.132, 1.436, 0.071, 0.123, 0.953 + i * 0.072, 0.005)
