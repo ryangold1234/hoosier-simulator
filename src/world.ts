@@ -206,6 +206,7 @@ export async function loadWorld(withParking = true) {
       b.code !== 'BL153' &&
       b.code !== 'BL001C' &&
       b.code !== 'BL200C' &&
+      b.code !== 'BL450' &&
       b.code !== 'BL451' &&
       b.code !== 'BL452' &&
       ![
