@@ -217,10 +217,10 @@ const nicksView=[-184.51,-6.7,0,9]
 const roomNames = {
   ...walnutNames,
   nicks:'Nick’s English Hut', union:'Indiana Memorial Union', dorm:'McNutt Quadrangle',
-  media:'The Media School', wright:'Wright Dining Hall', read:'Read Hall',
+  media:'The Media School', wright:'Wright Dining Hall', read:'Read Hall', hodge:'Hodge Hall',
 }
 type RoomID = keyof typeof roomNames
-const entryNames = { ...walnutNames, nicks:'Nick’s', union:'IMU', dorm:'McNutt', media:'Media School', wright:'Wright dining', read:'Read Hall party' }
+const entryNames = { ...walnutNames, nicks:'Nick’s', union:'IMU', dorm:'McNutt', media:'Media School', wright:'Wright dining', read:'Read Hall party', hodge:'Hodge Hall' }
 const residenceCodes = { dorm: 'BL439', wright: 'BL237', read: 'BL227' }
 const residenceDoors = new Map<RoomID, number[]>()
 function interiorShortcut(id?: string): RoomID | undefined {
@@ -229,12 +229,14 @@ function interiorShortcut(id?: string): RoomID | undefined {
   if (id === 'READ') return 'read'
   if (id === 'IMU') return 'union'
   if (id === 'MEDIA') return 'media'
+  if (id === 'HODGE') return 'hodge'
 }
 function isRoom(space: Spot['space']): space is RoomID {
   return Object.hasOwn(roomNames, space)
 }
 type Interior = {
   admitted?:()=>boolean
+  area?:(x:number,y:number,z:number)=>string
   scene: T.Scene
   update: (dt:number,camera:T.PerspectiveCamera,still:boolean)=>void
   leave: ()=>void
@@ -243,6 +245,12 @@ let pool: ReturnType<typeof poolTable> | undefined
 const rooms = new Map<RoomID,Interior>()
 let nicks:ReturnType<typeof makeNicks>|undefined
 let room:Interior|undefined, roomID:RoomID|undefined
+// Hodge Hall loads on demand: its module (rooms and the guided tour) is a
+// separate chunk fetched the first time someone walks in.
+type Hodge = ReturnType<typeof import('./hodge').hodgeHall>
+let hodge: Hodge | undefined, loadingHodge = false
+// Outside the Fee Lane portico, facing in.
+const hodgeView = [661.9, -593.16, 90, 4]
 let localX=0,localY=0,localZ=0,returnYaw=0,returnPitch=0
 function roomDoor():RoomID|undefined {
   if(!outdoors())return
@@ -251,6 +259,7 @@ function roomDoor():RoomID|undefined {
     if (Math.hypot(x - view[0], z - view[1]) < (key === 'dorm' ? 22 : 16)) return key
   if(Math.abs(x-franklinView[0])<3.9 && z>=-30 && z< -22)return 'media'
   if(Math.abs(x+184.51)<5 && z>=-13 && z< -3.8)return 'nicks'
+  if(Math.hypot(x-663.6,z+593.16)<4 || Math.hypot(x-670.6,z+586.9)<4)return 'hodge'
   return walnutDoor(x,z)
 }
 function closeRoom(){
@@ -265,11 +274,23 @@ function closeRoom(){
   pose()
 }
 function openRoom(key:RoomID){
+  if(key==='hodge'&&!hodge){
+    if(loadingHodge)return
+    loadingHodge=true
+    portal.textContent='Opening Hodge Hall…'
+    import('./hodge').then(({hodgeHall})=>{
+      hodge=hodgeHall()
+      rooms.set('hodge',hodge)
+      loadingHodge=false
+      openRoom('hodge')
+    }).catch((e)=>{loadingHodge=false;console.error(e)})
+    return
+  }
   reset()
   hide()
   if(!rooms.has(key)){
     if(key==='nicks')rooms.set(key,nicks=makeNicks(sound))
-    else rooms.set(key,makeCampusRoom(key,()=>{ reset(); closeRoom() }))
+    else if(key!=='hodge')rooms.set(key,makeCampusRoom(key,()=>{ reset(); closeRoom() }))
   }
   if(!rooms.has(key))return
   roomID=key;room=rooms.get(key)
@@ -556,6 +577,7 @@ function subtitle(place: string) {
     ? localZ > 1.8 ? 'Double room · Party down the hall' : 'Dorm party · Double room behind you'
     : 'Dorm party'
   if(place===roomNames.dorm&&roomID)return 'Dining atrium · Double room behind you'
+  if(place===roomNames.hodge)return roomID&&room?.area?room.area(localX,localY,localZ):'1309 E Tenth Street · Kelley'
   if(place===roomNames.media)return roomID?'Franklin Hall · The Commons':'Franklin Hall · 601 E Kirkwood Avenue'
   if(tradePins.some(p=>p.name===place))return 'Trades District · Bloomington'
   if (place === 'Woodlawn Tennis Courts') {
@@ -829,6 +851,7 @@ function roomView(id: RoomID) {
   const stop = walnutPins.find(p => p.id === id)
   if (stop) return stop.view
   if(id==='media')return franklinView
+  if(id==='hodge')return hodgeView
   return id === 'nicks' ? nicksView : id === 'union' ? cameras[20] : residenceDoors.get(id)!
 }
 function playerPosition(p: Member) {
@@ -996,6 +1019,7 @@ function events() {
     if (e.code === 'KeyV' && !e.repeat && danceFloor()) { photo.joinDance(); return }
     if(e.code==='KeyV'&&!e.repeat&&outdoors()){photo.toggle();return}
     if(roomID==='nicks' && nicks?.key(e))return
+    if(roomID==='hodge' && hodge?.guide.key(e))return
     if(busRide.active){
       if(!e.repeat&&(e.code==='KeyQ'||e.code==='Escape'))busRide.stepOff()
       if(e.code==='ArrowLeft'||e.code==='ArrowRight')keys.add(e.code)
@@ -1113,7 +1137,7 @@ function events() {
     b.onclick=()=>{
       const [u,v,yaw,tilt]=site
       jump(u,v,yaw,tilt)
-      if (interior && (interior === 'wright' || interior === 'read' || Object.hasOwn(walnutNames,interior))) openRoom(interior)
+      if (interior && (interior === 'wright' || interior === 'read' || interior === 'hodge' || Object.hasOwn(walnutNames,interior))) openRoom(interior)
       settings.close()
     }
   })
@@ -1367,8 +1391,16 @@ function frame(t: number) {
       z = moved.z
     } else {
       if (arrows || throttle || turn) liveGame?.freeLook()
-      heading += arrows * dt * 1.6
-      walked = walk(throttle,turn,dt)
+      const guided = roomID === 'hodge' ? hodge?.guide.update(dt, !!(arrows || throttle || turn)) : undefined
+      if (guided) {
+        localX = guided.x; localY = guided.y; localZ = guided.z
+        heading = guided.heading; pitch = guided.pitch
+        walked = dt * 1.6
+      } else {
+        heading += arrows * dt * 1.6
+        walked = walk(throttle,turn,dt)
+        if (roomID === 'hodge') hodge?.guide.sync(localX, localY, localZ, heading, pitch)
+      }
     }
     pose()
   }
@@ -1837,6 +1869,9 @@ async function init() {
         sprint,
         tour,
         housing:homes.pins,
+        hodge:()=>hodge,
+        enterHodge:()=>{ jump(hodgeView[0],hodgeView[1],hodgeView[2],hodgeView[3]); openRoom('hodge') },
+        roomPose:(x:number,y:number,z:number,yaw:number,tilt:number)=>{ localX=x;localY=y;localZ=z;heading=yaw;pitch=tilt;hodge?.guide.sync(x,y,z,yaw,tilt);pose() },
         ballantine:()=>ballantineY,
         kicks: () => kicks?.snapshot(),
         football: () => liveGame?.snapshot(),
