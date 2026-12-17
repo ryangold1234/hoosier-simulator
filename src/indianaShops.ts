@@ -260,8 +260,8 @@ function artwork() {
     disc(249, '#b59d60')
     disc(240, '#253e75')
     disc(170, '#ede5d1')
-    ring('BUFFALOUIE’S', 204, 36, '#ffebbd')
-    ring('BLOOMINGTON', 206, 36, '#fffada', false)
+    ring('WORLD’S BEST WINGS', 204, 29, '#fffada')
+    ring('WORLD’S BEST COLLEGE', 206, 27, '#fffada', false)
     c.fillStyle = '#34415c'
     c.beginPath()
     c.moveTo(-113, 98)
@@ -304,7 +304,7 @@ function artwork() {
     c.bezierCurveTo(-257, 184, 246, 24, 404, 121)
     c.stroke()
     c.restore()
-    text('At the', 486, 496, 371, 'italic bold 104px Georgia', '#ff7358')
+    text('At The', 486, 496, 371, 'italic bold 104px Georgia', '#ff7358')
   })
   const stained = cell(0, 520, 1018, 416, () => {
     const rng = randomSource(409)

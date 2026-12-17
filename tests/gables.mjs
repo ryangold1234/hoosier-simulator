@@ -26,6 +26,30 @@ try {
   const entry = () => page.evaluate(() => localStorage.getItem('bloomington.bucket.v1.gables'))
   await panel.waitFor()
   await shot('dining')
+  const walk = (forward, right, metres) =>
+    page.evaluate(
+      ([f, r, d]) => {
+        window.walkStudy.walk(f, r, d / 2.1)
+        window.walkStudy.pose()
+        return window.walkStudy.diagnostics().position
+      },
+      [forward, right, metres],
+    )
+  // The framed divider blocks the direct path, and the stairs work both ways.
+  await walk(0, -1, 1)
+  const blocked = await walk(1, 0, 6)
+  assert.ok(blocked[2] > 0 && blocked[1] < 0.7)
+  await walk(-1, 0, 2.5)
+  await walk(0, 1, 2)
+  const midpoint = await walk(1, 0, 1.8)
+  assert.ok(midpoint[1] > 0.7 && midpoint[1] < 1.55)
+  const upper = await walk(1, 0, 2)
+  assert.ok(upper[1] > 1.6 && upper[2] < 0)
+  await shot('landing')
+  const lower = await walk(-1, 0, 4)
+  assert.ok(lower[1] < 0.7)
+  await walk(1, 0, 4)
+
   for (const item of ['Becker Double Decker', 'Mendoza Burger']) {
     await click('Go to counter')
     assert.match(await panel.innerText(), /15\.95/)

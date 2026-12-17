@@ -1,3 +1,4 @@
+import { floorHeight } from './gablesLevels'
 import * as T from 'three/webgpu'
 import { paint, seeded } from './campusFurniture'
 import { diningRoom } from './gablesDining'
@@ -205,8 +206,9 @@ export function gables() {
   reset()
   return {
     scene: k.scene,
-    allowed: (x: number, z: number) =>
-      stage === 'walk' && Math.abs(x) < 4.6 && z > -5 && z < 1.6 && k.clear(x, z),
+    step(x: number, z: number, previous: number) {
+      if (stage === 'walk' && k.clear(x, z)) return floorHeight(x, z, previous)
+    },
     leave() {
       panel.hidden = true
       reset()
