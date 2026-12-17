@@ -50,7 +50,7 @@ try {
   await page.keyboard.press('e')
   await panel.waitFor()
   await panel.getByText('Go to counter').waitFor()
-  await page.evaluate(() => window.walkStudy.jump(-21, 63.8, 270, 11))
+  await page.evaluate(() => window.walkStudy.jump(-29, 58, 229, 18))
   await page.waitForTimeout(4000)
   await shot('facade')
   await page.evaluate(() => {
