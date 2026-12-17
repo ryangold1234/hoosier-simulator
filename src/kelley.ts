@@ -513,15 +513,11 @@ export function kelley(root: T.Group) {
       f.b(stone, u, -0.51, 0.61, 2.26, 2.83, 0.54)
       f.b(stone, u, roof + 0.32, 0.24, 2.09, 0.2, 0.92)
     }
-    // Scrolling ticker. Placement lives in TICKER (kelleyTicker.ts).
-    if (TICKER.faces.includes(south ? 'south' : 'north')) {
-      const inside = TICKER.where === 'inside'
-      const h = inside ? TICKER.insideHeight : TICKER.outsideHeight,
-        v = inside ? -0.32 : 0.15,
-        reach = (inside ? half - 0.3 : 18.0) - TICKER.margin,
-        c = inside ? shift : 0
-      const outward: [number, number] = south ? [0, 1] : [0, -1]
-      tickerBand(f.p(c - reach, h, v), f.p(c + reach, h, v), inside ? [-outward[0], -outward[1]] : outward)
+    // Only the inside of the far (north) wall, facing Tenth Street.
+    if (!south) {
+      const reach = half - 0.3 - TICKER.margin
+      const h = TICKER.insideHeight
+      tickerBand(f.p(shift - reach, h, -0.32), f.p(shift + reach, h, -0.32), [0, 1])
     }
   }
   for (const x of [640.43, 649.36, 657.27, 665.02]) {

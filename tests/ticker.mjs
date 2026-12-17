@@ -8,7 +8,8 @@ const server = await createServer({
   optimizeDeps: { noDiscovery: true },
 })
 try {
-  const { tickerResponse, simulated, parseSymbols } = await server.ssrLoadModule('/src/tickerFeed.ts')
+  const { simulated, parseSymbols } = await server.ssrLoadModule('/src/tickerFeed.ts')
+  const { tickerResponse } = await server.ssrLoadModule('/src/tickerServer.ts')
   const url = 'https://example.test/api/ticker?symbols=AAPL,MSFT'
   const read = async (res) => [res.headers.get('cache-control'), await res.json()]
   let calls = 0
@@ -24,22 +25,22 @@ try {
   assert.equal(feed.source, 'simulated')
   assert.deepEqual(feed.quotes.map((q) => q.symbol), ['AAPL', 'MSFT'])
   for (const q of feed.quotes) assert.ok(q.price > 0 && Number.isFinite(q.changePct) && q.marketTime > 0)
-  // A key alone, without the flag, still stays simulated.
-  ;[, feed] = await read(await tickerResponse(url, { FINNHUB_KEY: 'k' }, never))
-  assert.equal(feed.source, 'simulated')
-  assert.equal(calls, 0)
-
+  ;[, feed] = await read(await tickerResponse('https://example.test/api/ticker', {}, never))
+  assert.equal(feed.quotes.length, 21)
   // Live quotes with a mocked sample payload, one request per symbol.
   const seen = []
-  const sample = async (u) => {
+  const sample = async (u, init) => {
+    assert.match(init.headers['User-Agent'], /Mozilla/)
+    const symbol = ['AAPL', 'MSFT'][seen.length]
+    assert.equal(u, 'https://query1.finance.yahoo.com/v8/finance/chart/' + symbol + '?interval=1m&range=1d')
     seen.push(u)
-    const symbol = new URL(u).searchParams.get('symbol')
-    const body = { AAPL: { c: 231.5, pc: 229.0, t: 1797460000 }, MSFT: { c: 440, pc: 445, t: 1797460000 } }[symbol]
-    return new Response(JSON.stringify(body), { headers: { 'content-type': 'application/json' } })
+    const [regularMarketPrice, chartPreviousClose] = symbol === 'AAPL' ? [231.5, 229] : [440, 445]
+    const meta = { regularMarketPrice, chartPreviousClose, regularMarketTime: 1797460000 }
+    return Response.json({ chart: { result: [{ meta }] } })
   }
-  ;[, feed] = await read(await tickerResponse(url, { TICKER_SOURCE: 'finnhub', FINNHUB_KEY: 'k' }, sample))
+  ;[, feed] = await read(await tickerResponse(url, { TICKER_SOURCE: 'yahoo' }, sample))
   assert.equal(seen.length, 2)
-  assert.equal(feed.source, 'finnhub')
+  assert.equal(feed.source, 'yahoo')
   assert.deepEqual(feed.quotes, [
     { symbol: 'AAPL', price: 231.5, changePct: 1.09, marketTime: 1797460000 },
     { symbol: 'MSFT', price: 440, changePct: -1.12, marketTime: 1797460000 },
@@ -52,13 +53,13 @@ try {
       throw Error('network down')
     },
     status: async () => new Response('busy', { status: 429 }),
-    empty: async () => new Response('{"c":0,"pc":0}'),
+    empty: async () => Response.json({ chart: { result: [] } }),
     slow: (u, init) =>
       new Promise((_, reject) => init.signal.addEventListener('abort', () => reject(Error('aborted')))),
   }
   for (const [name, get] of Object.entries(failures)) {
     const start = Date.now()
-    ;[, feed] = await read(await tickerResponse(url, { TICKER_SOURCE: 'finnhub', FINNHUB_KEY: 'k' }, get))
+    ;[, feed] = await read(await tickerResponse(url, { TICKER_SOURCE: 'yahoo' }, get))
     assert.equal(feed.source, 'simulated', name)
     assert.equal(feed.quotes.length, 2, name)
     if (name === 'slow') assert.ok(Date.now() - start < 5500, 'timeout too slow')
