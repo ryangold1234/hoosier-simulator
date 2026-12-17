@@ -675,10 +675,32 @@ function backingTerrain(scene: T.Scene) {
     g.computeBoundingSphere()
   }
 }
+// Crown size from the inventory's trunk diameter at breast height. The
+// returned scale multiplies the original 13.5 m shade tree. Unsurveyed
+// filler keeps its earlier random size.
+function habit(kind: number, dbh: number, rng: () => number): [number, number, number, number] {
+  if (kind < 0) {
+    const s = 0.63 + rng() * 0.64
+    return [s, -1, s * 13.5, 0]
+  }
+  const height =
+    kind === 2 ? clamp(2.5 + 0.7 * dbh, 3, 28)
+    : kind === 1 ? clamp(2.6 + 0.36 * dbh, 3, 9.5)
+    : clamp(3 + 0.62 * dbh, 4, 27)
+  return [clamp(height / (kind === 1 ? 10.5 : 13.5), 0.3, 2), kind, height, dbh]
+}
+// Fewer shoot clusters on small crowns, and on phones.
+function clusters(kind: number, s: number) {
+  const base = kind === 2 ? 40 : 43
+  // Crown surface grows faster than height. Big old shade trees need
+  // more clusters to stay full instead of reading as bare limbs.
+  return Math.max(10, Math.round(base * clamp(s ** 1.5, 0.3, 2.4) * (phone ? 0.7 : 1)))
+}
 export function streamedWorld(scene: T.Scene) {
   const wall = masonryMaps()
   const wood = new T.MeshStandardMaterial({ map: m.bark.map, normalMap: m.bark.normalMap, color: 0x998074 })
   const green = vegetation(true)
+  const evergreen = vegetation(true, true)
   const trunk = new T.CylinderGeometry(0.23, 0.49, 1, 9)
   const leaf = spray(true)
   const backing = backingTerrain(scene)
@@ -759,8 +781,16 @@ export function streamedWorld(scene: T.Scene) {
         yield* blocks(group, d, wall, rng)
         yield
       }
+      // The lane mask pixels are released above. Test the retained 1/3 m
+      // verge grid instead, clamped to this tile like the mask itself.
+      const open = (u: number, v: number) => {
+        const col = clamp(Math.floor((u - x) * 3), 0, vergeSize - 1),
+          row = clamp(Math.floor((v - z) * 3), 0, vergeSize - 1)
+        return verge[row * vergeSize + col] === 1
+      }
+      // [east, south, ground, scale, kind, height in metres]
       const trees: number[][] = []
-      const place = (u: number, v: number) => {
+      const place = (u: number, v: number, kind = -1, dbh = 0) => {
         if (
           courtAt(u,v,3) ||
           parties.some(p => Math.abs(p.x-u)<4.55 && Math.abs(p.z-v)<4.65) ||
@@ -801,82 +831,120 @@ export function streamedWorld(scene: T.Scene) {
         )
           return
         if (
-          !clear(u, v) ||
-          !clear(u + 1.3, v) ||
-          !clear(u - 1.3, v) ||
-          !clear(u, v + 1.3) ||
-          !clear(u, v - 1.3)
+          !open(u, v) ||
+          !open(u + 1.3, v) ||
+          !open(u - 1.3, v) ||
+          !open(u, v + 1.3) ||
+          !open(u, v - 1.3)
         )
           return
         if (d && !freeVerge(u, v, d.roads, 1.62)) return
         if (d?.obstacles.some((p) => inside(u, v, p))) return
         if (d?.fields.some((p) => inside(u, v, p))) return
-        if (trees.some((t) => Math.hypot(t[0] - u, t[1] - v) < 4.3)) return
-        trees.push([u, v, level(u, v), 0.63 + rng() * 0.64])
+        // Surveyed trees can stand close together in rows and groves.
+        if (trees.some((t) => Math.hypot(t[0] - u, t[1] - v) < (kind < 0 ? 4.3 : 1.2))) return
+        trees.push([u, v, level(u, v), ...habit(kind, dbh, rng)])
       }
       let tested = 0
-      for (const [a, b] of d?.trees || []) {
-        place(a, b)
+      for (const [a, b, kind, dbh] of d?.trees || []) {
+        place(a, b, kind ?? -1, dbh ?? 0)
         if (++tested % 32 === 0) yield
       }
+      // Campus tiles already list every freestanding tree. Only fill
+      // mapped woods there. Elsewhere add the usual scattered shade trees.
       for (let a = 0; a < (d?.woods.length ? 245 : 68); a++) {
         if (a % 32 === 0) yield
         const u = x + unit * rng(),
           v = z + unit * rng()
-        if (a < 64 || d?.woods.some((p) => inside(u, v, p))) place(u, v)
+        if ((a < 64 && !d?.surveyed) || d?.woods.some((p) => inside(u, v, p))) place(u, v)
       }
       if (!trees.length) return
-      const foliage = new T.InstancedMesh(leaf, green, trees.length * 43)
+      const crowns = trees.map(t => clusters(t[4], t[3]))
+      const total = (kind: (k: number) => boolean) => crowns.reduce((n, c, i) => n + (kind(trees[i][4]) ? c : 0), 0)
+      const foliage = new T.InstancedMesh(leaf, green, Math.max(1, total(k => k !== 2)))
+      const needles = new T.InstancedMesh(leaf, evergreen, Math.max(1, total(k => k === 2)))
       const sticks = new T.InstancedMesh(trunk, wood, trees.length * 4)
-      if (trees.length) {
-        const obj = new T.Object3D(),
-          leafColor = new T.Color()
-        let li = 0,
-          bi = 0
-        const branch = (a: number[], b: number[], r: number) => {
-          const delta = new T.Vector3(...b).sub(new T.Vector3(...a))
-          obj.position.fromArray(a).addScaledVector(delta, 0.5)
-          obj.scale.set(r, delta.length(), r)
-          obj.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), delta.normalize())
-          obj.updateMatrix()
-          sticks.setMatrixAt(bi++, obj.matrix)
-        }
-        for (const [u, v, h, s] of trees) {
-          if (li % (43 * 8) === 0) yield
-          const hue = 0.183 + 0.095 * rng()
-          branch([u, h - 0.42, v], [u, h + 7.5 * s, v], s * 0.8)
-          for (let i = 0; i < 3; i++) {
-            const a = i * 2.095
-            branch(
-              [u, h + s * (3.2 + rng() * 2), v],
-              [u + s * 2.7 * Math.cos(a), h + s * 8, v + s * 2.7 * Math.sin(a)],
-              s * 0.4,
-            )
-          }
-          for (let i = 0; i < 43; i++) {
-            const t = rng() * 6.28,
-              r = Math.sqrt(rng()) * 4,
-              dy = (rng() - 0.45) * Math.sqrt(16 - r * r) * 2.13
-            obj.position.set(
-              u + s * r * Math.cos(t),
-              h + Math.max(5.65, s * (9.2 + dy)),
-              v + s * r * Math.sin(t),
-            )
-            obj.rotation.set((rng() - 0.5) * 1.67, rng() * 6.28, (rng() - 0.5) * 1.67)
-            const len = s * (3.2 + rng() * 2.65)
-            obj.scale.setScalar(len * 0.53)
+      const obj = new T.Object3D(),
+        leafColor = new T.Color()
+      let li = 0,
+        ni = 0,
+        bi = 0
+      const branch = (a: number[], b: number[], r: number) => {
+        const delta = new T.Vector3(...b).sub(new T.Vector3(...a))
+        obj.position.fromArray(a).addScaledVector(delta, 0.5)
+        obj.scale.set(r, delta.length(), r)
+        obj.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), delta.normalize())
+        obj.updateMatrix()
+        sticks.setMatrixAt(bi++, obj.matrix)
+      }
+      let drawn = 0
+      for (const [index, [u, v, h, s, kind, height, dbh]] of trees.entries()) {
+        if (++drawn % 8 === 0) yield
+        const count = crowns[index]
+        if (kind === 2) {
+          // Conical spruce, pine and hemlock. Dense, dark needles down to
+          // a short skirt above the lawn. One straight leader.
+          branch([u, h - 0.3, v], [u, h + height * 0.92, v], Math.max(0.18, s * 0.55))
+          const radius = height * 0.27,
+            skirt = Math.min(1.6, height * 0.12)
+          const hue = 0.36 + 0.05 * rng()
+          for (let i = 0; i < count; i++) {
+            const t = Math.pow(rng(), 0.8),
+              a = rng() * 6.28
+            const r = radius * Math.pow(1 - t, 0.95) * (0.55 + 0.45 * Math.sqrt(rng()))
+            obj.position.set(u + r * Math.cos(a), h + skirt + t * (height - skirt), v + r * Math.sin(a))
+            obj.rotation.set((rng() - 0.5) * 1.2 + 0.5, a, (rng() - 0.5) * 1.2)
+            obj.scale.setScalar(Math.max(0.55, height * (0.085 + 0.045 * (1 - t))) * (0.85 + 0.3 * rng()))
             obj.updateMatrix()
-            foliage.setMatrixAt(li, obj.matrix)
-            foliage.setColorAt(
-              li++,
-              leafColor.setHSL(hue + rng() * 0.036, 0.41 + rng() * 0.15, 0.31 + rng() * 0.097 + dy * 0.017),
-            )
+            needles.setMatrixAt(ni, obj.matrix)
+            needles.setColorAt(ni++, leafColor.setHSL(hue + rng() * 0.03, 0.34 + rng() * 0.12, 0.16 + rng() * 0.07 + t * 0.05))
           }
+          continue
         }
-        for (const m of [sticks, foliage]) {
-          m.receiveShadow = m.castShadow = true
-          group.add(m)
+        // Small flowering trees branch low and spread wide for their height.
+        // Shade trees keep the original campus crown, scaled from trunk size.
+        const small = kind === 1,
+          narrow = kind === 3
+        const hue = small ? 0.2 + 0.09 * rng() : 0.183 + 0.095 * rng()
+        const spread = small ? 1.3 : narrow ? 0.55 : 1
+        const centre = small ? 7.4 : 8.8
+        // Trunk width follows the measured diameter at breast height.
+        const girth = dbh ? clamp(dbh * 0.0335, 0.12, 1.3) : s * 0.8
+        branch([u, h - 0.42, v], [u, h + (small ? 4.4 : 7.5) * s, v], girth)
+        for (let i = 0; i < 3; i++) {
+          const a = i * 2.095 + rng()
+          branch(
+            [u, h + s * ((small ? 2.2 : 3.6) + rng() * 1.6), v],
+            [u + s * 2 * spread * Math.cos(a), h + s * (small ? 6.4 : 7.6), v + s * 2 * spread * Math.sin(a)],
+            girth * 0.5,
+          )
         }
+        for (let i = 0; i < count; i++) {
+          const t = rng() * 6.28,
+            r = Math.sqrt(rng()) * 4,
+            dy = (rng() - 0.45) * Math.sqrt(16 - r * r) * (small ? 1.6 : narrow ? 3.2 : 2.13)
+          obj.position.set(
+            u + s * spread * r * Math.cos(t),
+            h + Math.max(s * (small ? 3.4 : kind < 0 ? 5 : 4), kind < 0 ? 5.65 : 2.6, s * (centre + dy)),
+            v + s * spread * r * Math.sin(t),
+          )
+          obj.rotation.set((rng() - 0.5) * 1.67, rng() * 6.28, (rng() - 0.5) * 1.67)
+          const len = s * (3.2 + rng() * 2.65) * (small ? 1.1 : 1)
+          obj.scale.setScalar(len * 0.53)
+          obj.updateMatrix()
+          foliage.setMatrixAt(li, obj.matrix)
+          foliage.setColorAt(
+            li++,
+            leafColor.setHSL(hue + rng() * 0.036, 0.41 + rng() * 0.15, 0.31 + rng() * 0.097 + dy * 0.017),
+          )
+        }
+      }
+      sticks.count = bi
+      for (const m of [sticks, foliage, needles]) {
+        if (m === needles && !ni) continue
+        if (m === foliage && !li) continue
+        m.receiveShadow = m.castShadow = true
+        group.add(m)
       }
     }
     const job = build()

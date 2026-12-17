@@ -61,6 +61,7 @@ import { openMap } from './map'
 import { clearGuide } from './mapGuide'
 import { auditoriumView, loadWorld, landing, walkLift, districtName, type MapData } from './world'
 import { streamedWorld } from './districts'
+import { farField } from './farField'
 import { stadium } from './stadium'
 import { football } from './football'
 import { createLiveFootball } from './liveFootball'
@@ -193,6 +194,7 @@ const scene = new T.Scene(),
   camera = new T.PerspectiveCamera(64, 1, 0.06, 376)
 const focus = focusRay(scene)
 let atmosphere: ReturnType<typeof daylight>
+let far: ReturnType<typeof farField> | undefined
 let baked = false
 let renderer: T.WebGPURenderer
 let residency: ReturnType<typeof textureResidency>
@@ -1443,7 +1445,10 @@ function frame(t: number) {
   const interior = officeY !== undefined || inMarathon(x,z)
   const traffic = tick?.(reduced.checked ? 0 : dt, camera, budget.tier, interior)
   sound.vehicles(interior || upstairs || tour?.flying || ballantineY !== undefined ? undefined : traffic, x, z, heading)
-  renderer.render(scene, camera)
+  // Past the streamed tiles, a cheap far layer keeps the skyline, treeline
+  // and ground in view. Its cut follows how far the current tier streams.
+  if (far) far.draw(renderer, scene, camera, phone || budget.tier === 2 ? 175 : budget.tier === 1 ? 260 : 330)
+  else renderer.render(scene, camera)
   photo.capture()
 }
 // Yield a complete paint between expensive first-frame passes so Safari
@@ -1755,6 +1760,7 @@ async function init() {
   atmosphere.position.copy(camera.position)
   scene.add(atmosphere)
   scene.fogNode = aerialPerspective()
+  far = farField(data, atmosphere)
   let refreshProbe = () => {}
   dayTime.onchange = () => {
     applyTime()
@@ -1838,6 +1844,7 @@ async function init() {
         pool:()=>pool?.snapshot(),
         jump,
         diagnostics,
+        far: () => far && { triangles: far.triangles },
         hoops: () => hoops?.snapshot(),
         sprint,
         tour,

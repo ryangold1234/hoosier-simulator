@@ -8,6 +8,10 @@ https://www.openstreetmap.org/copyright
 Derived map database provided alongside this notice in campus.json and streets.json.
 The coordinates are local metres east and south from EPSG 26916 (540896,4335365).
 
+Campus tree positions, species groups and trunk diameters from the Indiana University
+Woodland Campus Initiative tree inventory (IU Capital Planning & Facilities, surveyed through 2022),
+https://cpf.iu.edu/woodland/tree-maps.html. Baked into trees.bin by scripts/trees.py.
+
 Elevation from USGS 3DEP. Layout and field references from Indiana GIO, Indiana Current Imagery (CC0).
 Surface textures and environment from Poly Haven (CC0) | https://polyhaven.com/license
 asphalt_02, brick_floor_02, concrete_floor_02, concrete_pavement_02, herringbone_pavement, jolcham_oak_bark_01, leafy_grass,

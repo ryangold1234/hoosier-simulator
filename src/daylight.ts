@@ -55,7 +55,8 @@ export function skyRadiance(hdr: T.DataTexture) {
 
 // A single depth-dependent scattering term in the opaque/transparent
 // material pass. No fullscreen buffers. Keep near field contrast and a
-// gentle, warmer forward lobe toward the sun. Fade to the dome at draw range.
+// gentle, warmer forward lobe toward the sun. Fade to the dome at the far
+// view's range; the detailed scene ends in front of it without a fog wall.
 export function aerialPerspective() {
   const ray = positionWorld.sub(cameraPosition)
   const distance = ray.length()
@@ -63,7 +64,7 @@ export function aerialPerspective() {
   const lowAir = positionWorld.y.sub(cameraPosition.y).max(0).mul(-0.013).exp()
   const opticalDepth = distance.sub(28).max(0).mul(density).mul(lowAir).mul(forward.mul(0.55).add(1))
   const clear = opticalDepth.negate().exp()
-  const far = smoothstep(251, 355, distance)
+  const far = smoothstep(1180, 1630, distance)
   const scatter = horizonColor.mul(0.55).add(sunColor.mul(forward).mul(0.31))
   return fog(mix(scatter, horizonColor, far), clear.mul(far.oneMinus()).oneMinus())
 }
