@@ -15,6 +15,7 @@ import { unionBlocks } from './unionSite'
 import { connections, freeVerge } from './paths'
 import { trackBlocked } from './trackSite'
 import { pubBounds } from './pubSite'
+import { northQuadBlocks } from './northQuadSite'
 import { inside, level, field, setLand, walkable, clamp } from './site'
 
 export type Poly = number[][]
@@ -95,6 +96,7 @@ const custom = [
   ...pubBounds,
   ...arboretumBounds,
   ...unionBlocks,
+  ...northQuadBlocks,
   [133.51, 136.08, -35.38, -32.89],
   [191.55, 195.45, 8.28, 10.19],
   [191.55, 195.45, 11.41, 13.32],
@@ -209,6 +211,8 @@ export async function loadWorld(withParking = true) {
       b.code !== 'BL450' &&
       b.code !== 'BL451' &&
       b.code !== 'BL452' &&
+      b.code !== 'BL448' &&
+      b.code !== 'BL445' &&
       ![
         'Simon Skjodt Assembly Hall',
         'Daniel Kirkwood Observatory',

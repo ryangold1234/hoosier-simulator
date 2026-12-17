@@ -41,6 +41,7 @@ import { arboretumView, carillonView, gateX, gateZ, towerX, towerZ } from './arb
 import { tenthStreet } from './tenth'
 import { kelley } from './kelley'
 import { godfrey } from './godfrey'
+import { northQuad } from './northQuad'
 import { oneill } from './oneill'
 import './style.css'
 import { textureResidency } from './textureResidency'
@@ -1656,6 +1657,7 @@ async function init() {
     godfrey(root)
     tenthStreet()
   })
+  register(640, -790, northQuad)
   register(gateX, gateZ, arboretum)
   register(towerX, towerZ, carillon)
   register(660, -216, fineArts)
@@ -1698,7 +1700,7 @@ async function init() {
     for (const item of destinations) {
       const { root } = item
       const distance = Math.hypot(x - item.x, z - item.z)
-      const range = item.housing ? (budget.tier===2 ? 248:345):item.setup === trades ? 340 : item.setup === museum ? 369 : item.setup === woodline ? 244 : 175
+      const range = item.housing ? (budget.tier===2 ? 248:345):item.setup === trades ? 340 : item.setup === northQuad ? 420 : item.setup === museum ? 369 : item.setup === woodline ? 244 : 175
       const indoor = officeY !== undefined && !(officeY === second && z > doorZ - 4.8)
       // Do not build the pub interior and its patrons while spawning at
       // Sample Gates. The two sites are only 149 m apart.
@@ -1718,7 +1720,7 @@ async function init() {
         item.built = true
         shadowDirty = true
       }
-      if (distance < 130) item.tick?.(dt, camera)
+      if (distance < (item.setup === northQuad ? 420 : 130)) item.tick?.(dt, camera)
     }
   }
   const entrance = new T.Group()
