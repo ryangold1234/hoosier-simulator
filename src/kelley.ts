@@ -313,7 +313,34 @@ export function kelley(root: T.Group) {
     f.b(stone, u, 4.04, 0.45, 5.14, 0.47, 1.46)
     for (const s of [-1, 1]) f.b(m.brass, u + s * 0.125, 2.17, 0.28, 0.043, 0.71, 0.14)
   }
-  bay.text('KELLEY SCHOOL OF BUSINESS', 0, 4.05, 1.19, 4.58, 0.41, '#85313a', '#fff9f0', 'bold 83px Georgia')
+  // Balustrade over the Tenth Street arcade, with turned stone balusters.
+  // The second porch sits east of the projecting bay.
+  const porch=face(724.24,-580.74,S)
+  mass(720.48,728,-586.23,-580.74,0)
+  mass(720.48,728,-586.23,-580.74,6.87,6.41)
+  portico(porch,7.52,level(724.24,-580))
+  for(const s of [-1,1]){
+    porch.b(stone,s*3.53,3.18,-2.7,.42,6.4,5.36)
+    porch.b(warm,s*2.8,2.75,.49,.21,.62,.24)
+  }
+  const terrace = porch
+  terrace.b(stone,0,7.92,.24,7.69,.17,.48)
+  for(let i=-9;i<=9;i++){
+    const u=i*.38
+    rail(stone,terrace.p(u,6.87,.24),terrace.p(u,7.32,.24),.105,.068,8)
+    rail(stone,terrace.p(u,7.32,.24),terrace.p(u,7.84,.24),.068,.12,8)
+  }
+  for(const side of [-1,1]){
+    bay.pier(side*2.46,13.4,.57,.58)
+    oriel.beam(stone,side*4.53,19.08,0,22.14,.095,.16,.35)
+  }
+  for(let i=-2;i<=2;i++){
+    const u=i*.82
+    for(const side of [-1,1]){
+      bay.beam(zinc,u,12.44,u+side*.4,12.82,.3,.085,.1)
+      bay.beam(zinc,u+side*.4,12.82,u,13.21,.3,.085,.1)
+    }
+  }
   // Lower return wings and the north annex share narrower limestone reveals.
   function rows(f: Front, w: number, n: number, h: number, count: number, baseY = -0.58) {
     const step = (h - baseY) / count,
@@ -382,23 +409,10 @@ export function kelley(root: T.Group) {
   }
   rows(face(681.46, -659.99, W), 20.06, 4, 4.31, 1)
   rows(face(681.46, -659.99, W), 20.06, 4, 14.81, 1, 10.86)
-  // Low rear classroom block and its roof service wing.
+  // Low link between the lecture halls and the Prebys Center. Prebys itself
+  // is built in northQuad.ts.
   mass(690.63, 718.66, -721.24, -710.78, 8)
-  mass(676.96, 720.18, -740.98, -721.23, 7.92)
-  mass(690.74, 717.14, -754.05, -740.91, 7.8)
-  mass(685.86, 691.05, -748.89, -740, 7.73)
-  mass(676.91, 704.02, -738.11, -728.26, 9.92, 7.82)
-  rows(face(676.96, -731.1, W), 19.75, 4, 7.92, 2)
-  rows(face(683.73, -721.23, S), 13.52, 3, 7.92, 2)
   rows(face(690.63, -716.08, W), 10.32, 2, 8, 2)
-  rows(face(720.18, -731.1, E), 19.75, 4, 7.92, 2)
-  rows(face(717.14, -747.53, E), 13.04, 3, 7.8, 2)
-  rows(face(703.94, -754.05, N), 26.4, 6, 7.8, 2)
-  for (const side of [-1, 1]) {
-    const f = face(690.465, side > 0 ? -728.26 : -738.11, side > 0 ? S : N)
-    f.b(slate, 0, 8.83, 0.09, 27.19, 1.75, 0.22)
-    for (let i = -13; i <= 13; i++) f.b(zinc, i, 8.83, 0.22, 0.086, 1.74, 0.18)
-  }
   // Elevated connection to Godfrey: two stories over Fee Lane on a shallow
   // segmental arch, split face end piers, and a smooth panel carved INDIANA
   // UNIVERSITY above the seal. Openings follow Ryan's photos of the south

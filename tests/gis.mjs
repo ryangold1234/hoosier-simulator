@@ -24,6 +24,9 @@ try {
   assert(buildings.every((b) => !b.lidar || (b.h >= 2.5 && b.h < 77)))
   const rows = [...districts.values()].flatMap((d) => d.blocks)
   for (const [code, name] of [
+    ['BL448', 'Fee Lane'],
+    ['BL445', 'Heating Plant'],
+    ['BL411', 'Chilled Water Plant'],
     ['BL451', 'Hodge Hall'],
     ['BL452', 'SPEA'],
   ]) {
@@ -31,6 +34,29 @@ try {
     assert(b?.name.includes(name))
     assert(!rows.includes(b))
   }
+  const { level } = await vite.ssrLoadModule('/src/site.ts')
+  const { line, nearTrack, quadTrees } = await vite.ssrLoadModule('/src/northQuadSite.ts')
+  const [a,b] = line.filter(([x]) => x > 640 && x < 680)
+  const railHeight = (a[2]+b[2])/2
+  assert(railHeight - 1 - level(660,-800) > 5 && walkable(660,-800))
+  assert(nearTrack(660,-800))
+  // The surveyed segment stops west of Eagleson. Check lateral clearance
+  // against the road centreline, not a fictitious second bridge.
+  const [endX,endZ] = line.at(-1)
+  const segment = roads.filter(r => r.name?.includes('Eagleson')).flatMap(r =>
+    r.p.slice(1).map((p,i)=>[r.p[i],p])).find(([[,z],[,v]])=>(z-endZ)*(v-endZ)<0)
+  const [[u,v],[r,s]] = segment
+  const roadX = u + (r-u)*(endZ-v)/(s-v)
+  assert(roadX-endX > 10 && walkable(roadX,endZ))
+  for (let x=657;x<=684;x+=.1) assert(walkable(x,-724),'double doors at '+x)
+  for (let z=-724;z>=-730;z-=.1) assert(walkable(684,z),'Prebys left turn at '+z)
+  for (const [x,z] of [[677,-722],[679,-725],[682,-726],[688,-726],[684,-731],[671.5,-726.5]])
+    assert(!walkable(x,z),'Prebys wall at '+[x,z])
+  assert(quadTrees().length > 200)
+  for(const [x,z] of [[701,-730],[545,-790],[588,-720],[300,-934],[725,-689],[730,-680]]) assert(!walkable(x,z))
+  for(let z=-701;z<=-673;z++) assert(walkable(728,z),'courtyard at '+z)
+  for(const [x,z,label] of [[654,-755,'Prebys'],[643,-741,'Garage'],[614,-762,'Heating'],[300,-962,'Chilled']])
+    assert(districtName(x,z).includes(label))
   assert(!walkable(678, -603) && !walkable(775, -598))
   for (const [x, z] of [
     [644.5, -557.4],

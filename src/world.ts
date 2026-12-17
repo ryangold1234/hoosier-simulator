@@ -15,6 +15,7 @@ import { unionBlocks } from './unionSite'
 import { connections, freeVerge } from './paths'
 import { trackBlocked } from './trackSite'
 import { pubBounds } from './pubSite'
+import { northQuadBlocks, quadTrees } from './northQuadSite'
 import { inside, level, field, setLand, walkable, clamp } from './site'
 
 export type Poly = number[][]
@@ -95,6 +96,8 @@ const custom = [
   ...pubBounds,
   ...arboretumBounds,
   ...unionBlocks,
+  [720.48,728,-586.23,-580.74],
+  ...northQuadBlocks,
   [133.51, 136.08, -35.38, -32.89],
   [191.55, 195.45, 8.28, 10.19],
   [191.55, 195.45, 11.41, 13.32],
@@ -165,7 +168,7 @@ export async function loadWorld(withParking = true) {
   const interior = new Map<Poly, Poly[]>()
   for (const p of connections) data.roads.push({ name: '', type: 'footway', p })
   for (const r of data.roads) index(r.p, 10, (d) => d.roads.push(r))
-  for (const [x, z] of data.trees) region(Math.floor(x / unit), Math.floor(z / unit)).trees.push([x, z])
+  for (const [x, z] of [...data.trees, ...quadTrees()]) region(Math.floor(x / unit), Math.floor(z / unit)).trees.push([x, z])
   for (const k of ['woods', 'water', 'fields'] as const)
     for (const p of data[k])
       index(p, 1, (d) => {
@@ -209,6 +212,9 @@ export async function loadWorld(withParking = true) {
       b.code !== 'BL450' &&
       b.code !== 'BL451' &&
       b.code !== 'BL452' &&
+      b.code !== 'BL448' &&
+      b.code !== 'BL445' &&
+      b.code !== 'BL411' &&
       ![
         'Simon Skjodt Assembly Hall',
         'Daniel Kirkwood Observatory',
@@ -246,6 +252,18 @@ export async function loadWorld(withParking = true) {
       if (inFootballBowl(x,z)) return !(dx < 0.5 && Math.abs(dz - 57) < 0.6)
       if (z - field[1] < 125 && (dx / 97) ** 2 + (dz / 132) ** 2 < 1.08) return false
     }
+    // Carve only the walkable floor out of the GIS shell, leaving the jambs solid.
+    if (x > 675 && x < 689 && z > -731 && z < -721.23) {
+      if (x < 678.75 && z > -725.5 && z < -722.7) return true
+      if (x < 679.7 && z > -724.78 && z < -723.22) return true
+      if (x > 679.62 && x < 688.49 && z > -725.48 && z < -722.56) return true
+      if (x > 683.38 && x < 684.62 && z > -727 && z < -725) return true
+      if (x > 682.32 && x < 688.49 && z > -730.5 && z < -726.45) return true
+      if (x >= 676.6) return false
+    }
+    // BL451's GIS roof polygon spans the open space between the two modelled walls.
+    if (x > 722.65 && x < 733.55 && z > -697.5 && z < -672)
+      return Math.hypot(x-725,z+689) > .55 && Math.hypot(x-730,z+680) > .55
     const d = districts.get(cell(x, z))
     if (d) {
       for (const p of d.obstacles)
@@ -321,6 +339,11 @@ export function districtName(x: number, z: number) {
   if (Math.hypot(x - 136, z + 34) < 15) return 'Sundial Circle'
   if (Math.hypot(x - towerX, z - towerZ) < 45) return 'Metz Bicentennial Carillon'
   if (x > 555 && x < 755 && z > -557 && z < -380) return 'Cox Arboretum'
+  if(x>646&&x<760&&z< -709&&z> -768)return 'Conrad Prebys Center'
+  if(x>530&&x<646&&z< -700&&z> -755)return 'Fee Lane Garage'
+  if(x>497&&x<626&&z< -755&&z> -820)return 'Central Heating Plant'
+  if(x>260&&x<354&&z< -914&&z> -966)return 'Central Chilled Water Plant'
+  if(x>580&&x<646&&z< -600&&z> -700)return 'Godfrey Center'
   if (x >= 752 && x < 811 && z > -712 && z < -548) return 'O’Neill School · SPEA'
   if (x > 640 && x < 752 && z > -766 && z < -548) return 'Hodge Hall · Kelley'
   if (x >= 31 && x < 195 && z > -26 && z < 56) return 'Dunn’s Woods'
