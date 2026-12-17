@@ -83,20 +83,72 @@ export function hodgeHall() {
     0.3,
   )
   const navyTerrazzo = finish(0x2b3448, 0.35, 0.05)
-  const oak = wood(0xb98252, 8, 0.42, 3, 1)
-  const oakDark = wood(0x8f5a34, 6, 0.45, 2, 1)
-  const stone = finish(0xe8dfcb, 0.86)
+  // Wood tones read from the Kelley tour video and project photos: a honey
+  // brown oak, not orange, with darker panels.
+  const oak = wood(0x8a6244, 8, 0.42, 3, 1)
+  const oakDark = wood(0x5f4029, 6, 0.45, 2, 1)
+  const stone = finish(0xece3d0, 0.86)
   const plaster = finish(0xf0ede6, 0.92)
+  const cream = finish(0xeee6d6, 0.92)
+  const mullion = finish(0xf3f0e8, 0.5)
+  const daylit = glowing(0xcfe0ea, 1.05)
+  const lampShade = glowing(0xfff4e0, 1.2)
+  const walkOff = rug(0x5a2a26, 2, 3)
+  const loungeRug = rug(0x6d6a66, 6, 3)
   const tile = finish(0xf3f2ee, 0.96)
   const iron = finish(0x2b2826, 0.48, 0.45)
   const steel = finish(0xb8b9b6, 0.3, 0.6)
-  const leather = finish(0x6e6862, 0.82)
+  const leather = finish(0x7c766d, 0.82)
   const lattice = finish(0x6d655c, 0.8)
-  const crimsonFabric = finish(0x8d2333, 0.75)
+  const crimsonFabric = finish(0x9c2f37, 0.75)
   const kelleyRed = finish(0x990000, 0.6)
   const carpet = rug(0x6a6e76, 10, 10)
   const carpetWarm = rug(0x8b7a6b, 8, 8)
-  const mosaic = finish(0x3c4553, 0.5, 0.2)
+  // Dark herringbone glass mosaic on the window piers.
+  const mosaic = pattern(
+    paint(128, 256, (c, w, h) => {
+      c.fillStyle = '#2c3133'
+      c.fillRect(0, 0, w, h)
+      for (let y = -16; y < h + 16; y += 8)
+        for (let x = 0; x < w; x += 16) {
+          c.fillStyle = ['#3b4244', '#252a2c', '#454c4d', '#30373a'][Math.floor(random() * 4)]
+          c.save()
+          c.translate(x + 8, y)
+          c.rotate(((x / 16) % 2 ? 1 : -1) * pi / 4)
+          c.fillRect(-7, -2, 14, 4)
+          c.restore()
+        }
+    }),
+    1,
+    2,
+    0xffffff,
+    0.35,
+  )
+  // Pencil drawing of the campus, standing in for the framed mural.
+  const sketch = new T.MeshBasicMaterial({
+    map: paint(512, 320, (c, w, h) => {
+      c.fillStyle = '#efe6d2'
+      c.fillRect(0, 0, w, h)
+      c.strokeStyle = '#6b5a45'
+      c.lineWidth = 1.2
+      for (let i = 0; i < 26; i++) {
+        const x = 20 + random() * (w - 90),
+          y = 70 + random() * (h - 130),
+          bw = 30 + random() * 60,
+          bh = 20 + random() * 40
+        c.strokeRect(x, y, bw, bh)
+        c.beginPath()
+        c.moveTo(x, y)
+        c.lineTo(x + bw / 2, y - bh * 0.4)
+        c.lineTo(x + bw, y)
+        c.stroke()
+        for (let j = 1; j < 4; j++) c.strokeRect(x + (j * bw) / 4 - 3, y + bh * 0.3, 5, 7)
+      }
+      c.fillStyle = '#6b5a45'
+      c.font = 'italic 20px Georgia'
+      c.fillText('Indiana University Bloomington', 18, h - 16)
+    }),
+  })
   const glass = new T.MeshStandardMaterial({
     color: 0xcfe3ee,
     roughness: 0.05,
@@ -110,7 +162,32 @@ export function hodgeHall() {
   const strip = glowing(0xfffaf0, 1.4)
   const monitorGlow = glowing(0x6f9ccf, 1)
   const hammock = finish(0xd96c4e, 0.9)
-  const shell = finish(0xf2efe8, 0.6)
+  const shell = finish(0xbdbab4, 0.6)
+  const kRedWall = finish(0xa3262f, 0.85)
+  const counter = finish(0xe9e3d6, 0.6)
+  const balanceWall = finish(0x34403f, 0.9)
+  const maple = wood(0xc9a46e, 6, 0.5, 1, 1)
+  const libCarpet = rug(0x3d3f4a, 10, 10)
+  const cherry = wood(0x6a4636, 4, 0.45, 2, 1)
+  const maroonFabric = finish(0x76363f, 0.85)
+  const meshChair = finish(0x3b3b3e, 0.8)
+  const deskWhite = finish(0xe6e2d8, 0.55)
+  // Upholstery stripes on the Prebys benches and advising chairs.
+  const stripes = pattern(
+    paint(256, 64, (c, w, h) => {
+      const bands = ['#7d2630', '#c9b79c', '#5a3a2e', '#a8443e', '#e7dcc6', '#6b5546']
+      for (let x = 0, i = 0; x < w; i++) {
+        const bw = 8 + ((i * 7) % 13)
+        c.fillStyle = bands[i % bands.length]
+        c.fillRect(x, 0, bw, h)
+        x += bw
+      }
+    }),
+    2,
+    1,
+    0xffffff,
+    0.9,
+  )
 
   // ---------- Building helpers ----------
   const wallX = (x: number, z0: number, z1: number, y0: number, y1: number, m: T.Material | number = plaster, t = 0.2) =>
@@ -194,18 +271,20 @@ export function hodgeHall() {
     c.stroke()
   })
   function terminal(x: number, z: number, h: number, face: number) {
-    // face = +1 when the screens face +z.
-    table(x, z, 1.5, 0.75, h, 0xe7e2d8)
-    for (const s of [-0.36, 0.36]) {
-      k.box(iron, x + s, h + 1.06, z - face * 0.18, 0.62, 0.4, 0.04)
-      k.flat(bloomberg, x + s, h + 1.06, z - face * 0.155, 0.58, 0.36, face > 0 ? 0 : pi)
-      k.box(iron, x + s, h + 0.82, z - face * 0.2, 0.05, 0.14, 0.05)
+    // face = +1 when the screens face +z. White desk, two monitors on a
+    // pole arm, gray mesh chair.
+    table(x, z, 1.5, 0.75, h, deskWhite)
+    k.box(steel, x, h + 0.98, z - face * 0.22, 0.05, 0.48, 0.05)
+    for (const s of [-0.3, 0.3]) {
+      k.box(iron, x + s, h + 1.1, z - face * 0.17, 0.56, 0.36, 0.04)
+      k.flat(bloomberg, x + s, h + 1.1, z - face * 0.145, 0.52, 0.32, face > 0 ? 0 : pi)
     }
     k.box(iron, x, h + 0.78, z + face * 0.1, 0.5, 0.02, 0.16)
-    chair(x, z + face * 0.75, face > 0 ? 0 : pi, h, leather)
+    chair(x, z + face * 0.75, face > 0 ? 0 : pi, h, meshChair)
   }
-  function shelf(x: number, z: number, w: number, h: number, yaw = 0, rows = 5) {
-    k.box(oakDark, x, h + 1.1, z, w, 2.2, 0.4, 0, yaw)
+  function shelf(x: number, z: number, w: number, h: number, yaw = 0, rows = 5, m: T.Material = oakDark) {
+    const tall = rows * 0.42 + 0.1
+    k.box(m, x, h + tall / 2, z, w, tall, 0.4, 0, yaw)
     const c = Math.cos(yaw),
       s = Math.sin(yaw)
     for (let r = 0; r < rows; r++)
@@ -230,16 +309,27 @@ export function hodgeHall() {
     k.box(steel, x + 0.35, h + 1.05, z + face * 0.15, 0.03, 0.03, 0.08)
     plaque(label, x + 0.85, h + 1.55, z + face * 0.115, face > 0 ? 0 : pi)
   }
-  function lanternPendant(x: number, y: number, z: number, scale = 1) {
-    k.bar(steel, [x, y + 3.2 * scale, z], [x, y + 0.6 * scale, z], 0.015)
-    const r = 0.7 * scale
-    for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
-      k.bar(steel, [x, y + 0.6 * scale, z], [x + a * r, y, z + b * r], 0.012)
-      k.box(steel, x + a * r, y - 0.32 * scale, z + b * r, 0.26 * scale, 0.78 * scale, 0.26 * scale)
-      k.box(lantern, x + a * r, y - 0.32 * scale, z + b * r, 0.22 * scale, 0.68 * scale, 0.27 * scale)
+  // Square iron frame on a single rod, four tall white glass lanterns hung
+  // from its corners at staggered drops (Commons photos).
+  function lanternPendant(x: number, y: number, z: number, ceil: number, scale = 1) {
+    const r = 0.62 * scale,
+      hub = y + 1.1 * scale
+    k.bar(iron, [x, ceil, z], [x, hub, z], 0.014)
+    for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) k.bar(iron, [x, hub, z], [x + a * r, y, z + b * r], 0.012)
+    k.box(iron, x, y, z - r, 2 * r, 0.04, 0.04)
+    k.box(iron, x, y, z + r, 2 * r, 0.04, 0.04)
+    k.box(iron, x - r, y, z, 0.04, 0.04, 2 * r)
+    k.box(iron, x + r, y, z, 0.04, 0.04, 2 * r)
+    for (const [i, [a, b]] of [[-1, -1], [1, -1], [1, 1], [-1, 1]].entries()) {
+      const drop = [0.55, 1.05, 0.75, 1.3][i] * scale,
+        lx = x + a * r,
+        lz = z + b * r,
+        ly = y - drop - 0.4 * scale
+      k.bar(iron, [lx, y, lz], [lx, ly + 0.42 * scale, lz], 0.008)
+      k.box(lantern, lx, ly, lz, 0.26 * scale, 0.78 * scale, 0.26 * scale)
+      k.box(iron, lx, ly + 0.41 * scale, lz, 0.3 * scale, 0.05 * scale, 0.3 * scale)
+      k.box(iron, lx, ly - 0.41 * scale, lz, 0.3 * scale, 0.05 * scale, 0.3 * scale)
     }
-    k.box(steel, x, y, z, 2 * r, 0.04, 0.04)
-    k.box(steel, x, y, z, 0.04, 0.04, 2 * r)
   }
   function railing(a: [number, number], b: [number, number], h: number, wooden = true) {
     const [x0, z0] = a,
@@ -307,124 +397,245 @@ export function hodgeHall() {
   }
 
   // =========================================================
-  // Commons (level 0), atrium up to the coffered ceiling.
+  // Commons (level 0). Matched to Kelley's tour video of the Commons and
+  // the 2014 project photos (BSA LifeStructures, HKS): cream walls, a two
+  // tier limestone window wall on the Tenth Street side with deep splayed
+  // reveals, a coffered oak ceiling band over those windows and white tile
+  // ceilings with oak beams elsewhere, an oak vestibule with HODGE HALL on
+  // its frieze, an oak paneled gallery on the north side, a raised platform
+  // with oak newels and iron rails, terrazzo floors, square lantern
+  // pendants, gray lounge chairs and red café chairs.
   // =========================================================
   const top = 14
+  const northCeil = 12.4
   floor(-10, 10, -15, 3, 0)
-  // Light terrazzo field with the darker border, as in the photos.
-  k.box(darkTerrazzo, 0, 0.005, -8.2, 19.6, 0.01, 0.5)
-  k.box(darkTerrazzo, 0, 0.005, -1.4, 19.6, 0.01, 0.5)
-  k.box(carpetWarm, 1.5, 0.012, -11.6, 9, 0.01, 4.2)
+  // Light terrazzo field framed by darker gray bands.
+  for (const [x, z, w, d] of [
+    [0, -1.9, 17.4, 0.4], [0, -13.2, 17.4, 0.4], [-8.7, -7.55, 0.4, 11.7], [8.7, -7.55, 0.4, 11.7], [0, -7.55, 17.4, 0.25],
+  ] as const)
+    k.box(darkTerrazzo, x, 0.004, z, w, 0.008, d)
+  k.box(walkOff, 0, 0.008, -3.4, 2.6, 0.01, 4)
+  k.box(loungeRug, 1.2, 0.01, -11.7, 9.4, 0.01, 4.4)
   flat(-9.65, 9.65, -12.9, 0, 0)
   flat(-6.6, 9.65, -14.65, -12.9, 0)
-  // Vestibule and doors (behind the player on entry).
+  // Outer vestibule, limestone, between the portico doors and the oak one.
   floor(-2.6, 2.6, 0, 3.2, 0)
   flat(-2.2, 2.2, 0, 2.2, 0)
   for (const s of [-1, 1]) wallX(s * 2.6, 0, 3.2, 0, 3.4, stone)
   k.box(stone, 0, 3.9, 3.2, 5.4, 1.2, 0.3)
-  k.box(iron, 0, 1.4, 3.1, 4.6, 2.8, 0.1)
+  k.box(oakDark, 0, 1.4, 3.1, 4.6, 2.8, 0.1)
   k.box(glass, 0, 1.4, 3.05, 4.4, 2.6, 0.05)
-  for (const u of [-1.1, 0, 1.1]) k.box(steel, u, 1.4, 3.0, 0.06, 2.7, 0.08)
-  k.box(oakDark, 0, 3.3, 0.05, 5.2, 0.3, 0.3)
-  plaque('Fee Lane entrance · Godfrey across the street', 0, 2.95, 0.22)
-  // Front wall (z = 0) above the vestibule: limestone with tall lights.
-  wallZ(0, -10, -2.6, 0, top, stone, 0.5)
-  wallZ(0, 2.6, 10, 0, top, stone, 0.5)
-  wallZ(0, -2.6, 2.6, 3.4, top, stone, 0.5)
+  for (const u of [-1.1, 0, 1.1]) k.box(oakDark, u, 1.4, 3.0, 0.08, 2.7, 0.08)
+  k.box(tile, 0, 3.45, 1.6, 5.2, 0.1, 3.2)
+  // The oak vestibule standing out into the Commons, glazed double doors with
+  // multi-pane transoms, HODGE HALL cut into the frieze, square rosettes.
+  {
+    const vz = -1.4,
+      vh = 4.2
+    for (const s of [-1, 1]) {
+      k.box(oak, s * 2.8, vh / 2, vz / 2, 0.3, vh, -vz)
+      block(s * 2.8, vz / 2, 0.3, -vz, 0, 0.12)
+      for (const y of [0.7, 2.1]) k.box(oakDark, s * 2.96, y, vz / 2, 0.04, 1, -vz - 0.4)
+    }
+    k.box(oak, 0, 3.75, vz, 5.9, 0.9, 0.3)
+    k.label('HODGE HALL', 0, 3.75, vz - 0.16, 3.4, 0.5, pi, '#9c6c44', '#5b3a22', 'bold 92px Georgia')
+    for (const s of [-1, 1]) {
+      k.box(oakDark, s * 2.45, 3.75, vz - 0.16, 0.55, 0.55, 0.04)
+      k.box(oak, s * 2.45, 3.75, vz - 0.19, 0.22, 0.22, 0.04, 0, 0, 0, pi / 4)
+    }
+    k.box(oakDark, 0, vh + 0.06, vz + 0.6, 6.2, 0.14, 1.5)
+    // Glazed sidelights either side of the center pair.
+    for (const s of [-1, 1]) {
+      k.box(oak, s * 1.2, 1.3, vz, 0.12, 2.6, 0.3)
+      k.box(oak, s * 2.0, 0.3, vz, 1.5, 0.6, 0.1)
+      k.box(glass, s * 2.0, 1.55, vz, 1.5, 1.9, 0.03)
+      for (const u of [-0.37, 0.37]) k.box(oak, s * 2.0 + u, 1.55, vz - 0.02, 0.06, 1.95, 0.06)
+      for (const y of [0.63, 1.25, 1.88, 2.5]) k.box(oak, s * 2.0, y, vz - 0.02, 1.5, 0.06, 0.06)
+      k.box(oak, s * 2.0, 2.62, vz, 1.6, 0.12, 0.3)
+      block(s * 2.0, vz, 1.6, 0.3, 0, 0.1)
+    }
+    for (const cx of [0]) {
+      // Transom over each pair.
+      k.box(glass, cx, 2.95, vz, 5.4, 0.55, 0.03)
+      for (let u = -2.4; u <= 2.4; u += 0.4) k.box(oakDark, cx + u, 2.95, vz - 0.02, 0.05, 0.6, 0.06)
+      k.box(oak, cx, 3.25, vz, 5.5, 0.1, 0.3)
+      k.box(oak, cx, 2.62, vz, 2.4, 0.12, 0.3)
+      // Two leaves, each a 2 by 3 grid of panes over a solid kick panel.
+      for (const s of [-1, 1]) {
+        const lx = cx + s * 0.55
+        k.box(oak, lx, 0.3, vz, 1.06, 0.6, 0.08)
+        k.box(glass, lx, 1.55, vz, 0.9, 1.9, 0.03)
+        for (const u of [-0.48, 0, 0.48]) k.box(oak, lx + u, 1.55, vz - 0.02, 0.07, 1.95, 0.07)
+        for (const y of [0.63, 1.25, 1.88, 2.5]) k.box(oak, lx, y, vz - 0.02, 1.06, 0.07, 0.07)
+        k.box(steel, lx - s * 0.38, 1.1, vz - 0.08, 0.04, 0.5, 0.04)
+      }
+    }
+    k.box(0xc23b3b, 0, vh + 0.45, 0.02 - 0.2, 0.5, 0.2, 0.04)
+    k.label('EXIT', 0, vh + 0.45, -0.2 - 0.03, 0.42, 0.16, pi, '#f2efe8', '#c23b3b', 'bold 60px Arial')
+  }
+  // Front wall (z = 0): cream plaster with a tall window each side.
+  wallZ(0, -10, -2.6, 0, top, cream, 0.5)
+  wallZ(0, 2.6, 10, 0, top, cream, 0.5)
+  wallZ(0, -2.6, 2.6, 3.4, top, cream, 0.5)
   const tenth = backdrop('tenth')
   k.flat(tenth, 0, 7, 12, 40, 20, pi)
-  const daylit = glowing(0xc9dbe6, 1.05)
   for (const u of [-6.5, 6.5]) {
-    k.box(daylit, u, 8, -0.27, 2.2, 8, 0.02)
-    for (const v of [-0.55, 0.55]) k.box(stone, u + v, 8, -0.3, 0.07, 8, 0.06)
-    for (let y = 5; y < 12; y += 1.4) k.box(stone, u, y, -0.3, 2.2, 0.06, 0.06)
-    k.box(stone, u, 3.95, -0.32, 2.6, 0.2, 0.3)
+    k.box(daylit, u, 3.6, -0.2, 1.7, 5.2, 0.02)
+    for (const v of [-0.27, 0.27]) k.box(mullion, u + v, 3.6, -0.24, 0.05, 5.2, 0.05)
+    for (const y of [2.2, 4.6, 5.4]) k.box(mullion, u, y, -0.24, 1.7, 0.05, 0.05)
+    k.box(stone, u, 0.92, -0.34, 2, 0.1, 0.25)
+    k.box(stone, u, 6.25, -0.3, 2, 0.15, 0.2)
   }
-  // Tenth Street wall (x = 10): piers and tall mullioned windows, two tiers.
-  const winZ = [-9.5, -6.3, -3.1]
-  wallX(10, -15, -11, 0, top, stone, 0.5)
-  wallX(10, -11, 0, 0, 0.9, oakDark, 0.5)
-  k.box(oak, 9.6, 0.95, -5.5, 0.5, 0.08, 11)
+  // Tenth Street wall (x = 10): four bays, piers with dark mosaic panels and
+  // a lit slot, oak wainscot and window seats, splayed reveals.
+  const bays = [-13, -9.5, -6, -2.5]
   k.flat(tenth, 22, 6, -1, 22, 18, -pi / 2)
-  wallX(10, -1.6, 0, 0, top, stone, 0.5)
-  for (let i = 0; i < 4; i++) {
-    const z = -11 + i * 3.2 + (i === 3 ? -0.2 : 0)
-    k.box(stone, 10, top / 2, z, 0.9, top, 0.7)
-    k.box(mosaic, 9.52, 6.8, z, 0.04, 3.6, 0.36)
-    k.box(strip, 9.49, 6.8, z, 0.02, 2.6, 0.08)
-  }
-  for (const z of winZ) {
-    for (const [lo, hi] of [[0.9, 6.4], [7.4, 12.6]]) {
-      k.box(glass, 10.1, (lo + hi) / 2, z, 0.04, hi - lo, 2.4)
-      for (const u of [-0.8, 0, 0.8]) k.box(stone, 10, (lo + hi) / 2, z + u, 0.2, hi - lo, 0.07)
-      for (let y = lo + 1.2; y < hi; y += 1.2) k.box(stone, 10, y, z, 0.2, 0.06, 2.4)
+  k.box(stone, 10.2, top / 2, -14.65, 0.8, top, 0.7)
+  k.box(stone, 10.2, top / 2, -0.6, 0.8, top, 1.2)
+  for (const [i, z] of bays.entries()) {
+    const w = 2.6
+    // Oak wainscot and seat under the window, spandrel between tiers, head.
+    k.box(oakDark, 9.9, 0.48, z, 0.3, 0.96, w)
+    for (const u of [-0.65, 0.65]) k.box(oak, 9.74, 0.48, z + u, 0.03, 0.66, 1.05)
+    k.box(oak, 9.62, 1, z, 0.65, 0.08, w + 0.1)
+    block(9.62, z, 0.65, w, 0, 0)
+    k.box(stone, 10.2, 5.95, z, 0.8, 1.1, w)
+    k.box(stone, 10.2, 13.2, z, 0.8, 1.6, w)
+    for (const [lo, hi, panes] of [[1.04, 5.4, 3], [6.5, 12.4, 3]] as const) {
+      const yc = (lo + hi) / 2,
+        ht = hi - lo
+      k.box(glass, 10.3, yc, z, 0.03, ht, w - 0.5)
+      for (let m = 1; m < panes; m++) k.box(mullion, 10.28, yc, z - (w - 0.5) / 2 + (m * (w - 0.5)) / panes, 0.08, ht, 0.07)
+      // Small-paned transom near the head of each light.
+      for (const y of [hi - 0.95, hi - 0.45]) k.box(mullion, 10.28, y, z, 0.07, 0.05, w - 0.5)
+      for (let m = 0; m < panes * 2; m++) k.box(mullion, 10.28, hi - 0.7, z - (w - 0.5) / 2 + ((m + 0.5) * (w - 0.5)) / (panes * 2), 0.06, 0.5, 0.04)
+      if (lo > 1.2) for (let y = lo + 1.5; y < hi - 1; y += 1.5) k.box(mullion, 10.28, y, z, 0.07, 0.05, w - 0.5)
+      // Splayed reveals, wider on the room side.
+      for (const s of [-1, 1]) k.box(stone, 9.98, yc, z + s * (w / 2 - 0.05), 0.62, ht, 0.12, 0, s * 0.45)
+      k.box(stone, 9.98, lo - 0.03, z, 0.62, 0.06, w)
     }
-    k.box(stone, 10, 6.9, z, 0.6, 1, 2.5)
-    k.box(stone, 10, 13.3, z, 0.6, 1.4, 2.5)
+    // Pier to the right of each bay: mosaic panel with a light slot.
+    const pz = z + 1.75
+    if (i < bays.length - 1) {
+      k.box(stone, 10.2, top / 2, pz, 0.8, top, 0.9)
+      for (const y of [3.9, 10]) {
+        k.box(mosaic, 9.79, y, pz, 0.02, 4.4, 0.5)
+        k.box(strip, 9.775, y, pz, 0.01, 2.2, 0.1)
+      }
+    }
   }
-  // North wall of the Commons (x = -10): oak wainscot, then oak paneling and
-  // interior windows on the upper floors.
-  wallX(-10, -15, 0, 0, top, oak, 0.3)
-  for (const y of [7.2, 11.6]) for (const z of [-12, -8, -4]) {
-    k.box(glass, -9.84, y, z, 0.03, 1.6, 2.6)
-    k.box(oakDark, -9.82, y - 0.85, z, 0.12, 0.1, 2.8)
+  // North side: an oak paneled gallery at the second floor on cream walls,
+  // a white tile ceiling under it with oak beams, interior windows above.
+  wallX(-10, -15, 0, 0, top, cream, 0.3)
+  k.box(oakDark, -9.84, 0.5, -7.5, 0.04, 1, 15)
+  k.box(oak, -9.82, 1.02, -7.5, 0.06, 0.06, 15)
+  floor(-10, -6, -20, 0, L[2])
+  k.box(tile, -8, L[2] - slab - 0.05, -10, 4, 0.08, 20)
+  for (let z = -18; z < 0; z += 3) k.box(oak, -8, L[2] - slab - 0.3, z, 4, 0.45, 0.3)
+  k.box(oak, -6, L[2] - 0.45, -10, 0.35, 1.25, 20)
+  for (let z = -19; z < 0; z += 1.25) {
+    k.box(oakDark, -6.19, L[2] - 0.45, z, 0.02, 0.62, 0.62)
+    k.box(oak, -6.21, L[2] - 0.45, z, 0.02, 0.44, 0.44)
   }
-  k.box(oakDark, -9.8, 5.3, -7.5, 0.3, 0.5, 15)
-  k.box(oakDark, -9.8, 9.7, -7.5, 0.3, 0.5, 15)
-  // Coffered oak ceiling with deep beams.
-  k.box(oak, 0, top + 0.1, -10, 20, 0.2, 20)
-  for (let x = -10; x <= 10; x += 2.5) k.box(oakDark, x, top - 0.25, -10, 0.3, 0.5, 20)
-  for (let z = -20; z <= 0; z += 2.5) k.box(oakDark, 0, top - 0.25, z, 20, 0.5, 0.3)
-  for (let x = -8.75; x < 10; x += 5) for (let z = -13.75; z < 0; z += 5) k.box(strip, x, top - 0.02, z, 0.14, 0.02, 0.14)
-  lanternPendant(0, 8.2, -7.5, 1.1)
-  lanternPendant(5.5, 9.4, -3.5)
-  lanternPendant(-4.5, 9.4, -11)
-  // Raised platform at level 1.2, oak paneled front with iron rail.
+  railing([-6, -20], [-6, -0.3], L[2])
+  for (let z = -20; z <= 0; z += 5) k.box(oak, -6, L[2] + 0.6, Math.min(z, -0.3), 0.32, 1.2, 0.32)
+  flat(-9.65, -6.35, -20.5, -0.35, L[2])
+  k.box(oak, -8, L[2] + 0.02, -0.25, 4, 1.1, 0.3)
+  // Campus drawing on the north wall under the gallery, after the mural seen
+  // in Kelley's Commons video.
+  k.box(oakDark, -9.82, 2.9, -9, 0.06, 2.1, 3.3)
+  k.flat(sketch, -9.78, 2.9, -9, 3.1, 1.9, pi / 2)
+  // Offices behind the north wall at the second and third floors.
+  for (const y of [L[2] + 1.6, L[3] + 1.5])
+    for (const z of [-13.2, -9.8, -6.4, -3]) {
+      k.box(glass, -9.84, y, z, 0.03, 1.5, 2.3)
+      k.box(oak, -9.82, y, z, 0.1, 1.66, 0.1)
+      for (const s of [-1, 1]) k.box(oak, -9.82, y, z + s * 1.2, 0.12, 1.66, 0.1)
+      for (const s of [-1, 1]) k.box(oak, -9.82, y + s * 0.8, z, 0.12, 0.1, 2.5)
+    }
+  // Third floor fascia: an oak paneled band on brackets above the gallery.
+  k.box(oak, -9.55, L[3] - 0.2, -7.5, 0.7, 0.9, 15)
+  for (let z = -14.3; z < 0; z += 1.25) k.box(oakDark, -9.19, L[3] - 0.2, z, 0.02, 0.55, 0.62)
+  // Ceilings: oak coffers over the window band, tile and oak beams elsewhere.
+  const coffer = 2
+  k.box(oak, 6, top + 0.1, -7.5, 8, 0.2, 15)
+  for (let x = coffer; x <= 10; x += 1.6) k.box(oakDark, x, top - 0.25, -7.5, 0.22, 0.5, 15)
+  for (let z = -15; z <= 0; z += 1.5) k.box(oakDark, 6, top - 0.25, z, 8, 0.5, 0.22)
+  for (let x = coffer + 0.8; x < 10; x += 1.6) for (let z = -14.25; z < 0; z += 3) k.box(strip, x, top - 0.02, z, 0.12, 0.02, 0.12)
+  k.box(oak, coffer, (top + northCeil) / 2, -7.5, 0.45, top - northCeil + 0.6, 15)
+  k.box(tile, -4, northCeil + 0.05, -7.5, 12, 0.1, 15)
+  for (let z = -15; z <= 0; z += 3) k.box(oak, -4, northCeil - 0.25, z, 12, 0.5, 0.35)
+  k.box(oak, -6, northCeil - 0.25, -7.5, 0.35, 0.5, 15)
+  for (let x = -8; x < 2; x += 3) for (let z = -13.5; z < 0; z += 3) k.box(strip, x, northCeil - 0.01, z, 1.1, 0.02, 0.14)
+  // Square lantern pendants hung over the window band and the middle.
+  lanternPendant(6, 8.6, -12.2, top)
+  lanternPendant(6, 8.9, -7.4, top)
+  lanternPendant(6, 8.6, -2.8, top)
+  lanternPendant(-2, 7.6, -9.6, northCeil, 0.85)
+  lanternPendant(-2, 7.6, -4, northCeil, 0.85)
+  // Raised platform at level 1.2: oak paneled front, square oak newels and
+  // iron balustrade. Steps on the north side.
   floor(-10, 10, -24, -15, L[1])
   k.box(oak, 1.5, 0.6, -15.1, 17, 1.2, 0.3)
-  for (let x = -6.2; x < 10; x += 1.6) k.box(oakDark, x, 0.6, -14.93, 0.06, 1, 0.04)
+  for (let x = -5.6; x < 10; x += 1.8) {
+    k.box(oakDark, x, 0.6, -14.94, 1.3, 0.8, 0.03)
+    k.box(oak, x, 0.6, -14.92, 1.1, 0.6, 0.03)
+  }
+  k.box(stone, 1.5, 0.08, -14.92, 17, 0.16, 0.06)
   railing([-6.6, -15.15], [9.8, -15.15], L[1])
-  k.box(oak, -6.6, 1.9, -15.15, 0.4, 3.8, 0.4)
-  k.label('KELLEY SCHOOL OF BUSINESS · HODGE HALL UNDERGRADUATE CENTER', 2.2, 1.95, -14.88, 8.4, 0.62, 0, '#86101f', '#fff8ee', 'bold 64px Georgia')
-  // Stair up from the Commons to the platform, oak cheek wall on the left.
+  const newel = (x: number, z: number, base: number, hgt: number) => {
+    k.box(oak, x, base + hgt / 2, z, 0.5, hgt, 0.5)
+    for (const [dx, dz] of [[0, 0.255], [0, -0.255], [0.255, 0], [-0.255, 0]]) k.box(oakDark, x + dx, base + hgt / 2, z + dz, dz ? 0.3 : 0.02, hgt - 0.5, dz ? 0.02 : 0.3)
+    k.box(oak, x, base + hgt + 0.04, z, 0.6, 0.08, 0.6)
+    block(x, z, 0.5, 0.5, base > 0.6 ? L[1] : 0, 0.1)
+  }
+  for (const x of [-6.6, -1.2, 4.4, 9.6]) newel(x, -15.15, 0, 2.4)
+  // Stair up from the Commons: light terrazzo treads with dark nosings,
+  // oak cheek wall on the left, oak half wall and iron rail on the right.
   const flightTop = -15,
     flightFoot = -12.9
   for (let i = 0; i < 7; i++) {
     const h = ((i + 1) * L[1]) / 7,
       z = flightFoot - (i + 0.5) * 0.3
-    k.box(darkTerrazzo, -8.1, h / 2, z, 2.8, h, 0.3)
+    k.box(terrazzo, -8.1, h / 2, z, 2.8, h, 0.3)
+    k.box(darkTerrazzo, -8.1, h + 0.003, z + 0.12, 2.8, 0.006, 0.06)
   }
   ramp(-9.4, -6.8, flightFoot, 0, flightTop, L[1])
   flat(-9.4, -6.8, flightTop - 0.45, flightTop + 0.05, L[1])
-  k.box(oak, -9.6, 0.9, -14, 0.3, 1.8, 2.4)
-  railing([-6.65, -12.9], [-6.65, -15], 0, false)
-  // Lounge groups in front of the platform, café tables by the windows.
+  k.box(oak, -9.65, 0.9, -14, 0.3, 1.8, 2.4)
+  k.box(oak, -6.55, 0.5, -13.95, 0.25, 1, 2.1)
+  railing([-6.55, -12.9], [-6.55, -15], 0.55, true)
+  newel(-6.6, -12.75, 0, 1.6)
+  // Lounge chairs on a gray rug in front of the platform; red chairs at
+  // small tables by the windows; long tables on the north side.
   for (const [x, z, a] of [
     [-3, -13.6, pi], [-1.9, -13.6, pi], [0.6, -13.6, pi], [1.7, -13.6, pi],
     [-2.4, -10.4, 0], [-0.9, -10.4, 0], [3.8, -10.4, 0], [5.3, -10.4, 0],
     [4.2, -13.6, pi], [5.3, -13.6, pi],
   ] as const)
     lounge(x, z, a)
-  for (const x of [-0.6, 4.6]) table(x, -12, 1.1, 0.7, 0, 0x8a8478, 0.42)
-  k.box(0xfffaf0, 0.2, 1.4, -12.4, 0.36, 0.3, 0.36)
-  k.box(steel, 0.2, 0.7, -12.4, 0.03, 1.4, 0.03)
-  for (const z of [-7.5, -3.2]) {
-    table(7.6, z, 1.2, 1.2, 0, 0xd9d2c2)
-    chair(7.6, z - 0.9, pi, 0)
-    chair(7.6, z + 0.9, 0, 0)
-    chair(8.6, z, pi / 2, 0)
+  for (const x of [-0.6, 4.6]) table(x, -12, 1.1, 0.7, 0, 0x6f675d, 0.42)
+  for (const z of [-8.2, -4.8, -2.4]) {
+    table(7.9, z, 0.8, 0.8, 0, 0x2f2c2a)
+    chair(7.9, z - 0.7, pi, 0)
+    chair(7.9, z + 0.7, 0, 0)
+    chair(7.2, z, -pi / 2, 0)
   }
-  for (const z of [-6, -2]) {
-    table(-5.5, z, 2.6, 1.1, 0, oak)
+  for (const z of [-6, -2.6]) {
+    table(-5, z, 2.6, 1.1, 0, oak)
     for (const u of [-0.8, 0.8]) {
-      chair(-5.5 + u, z - 0.85, pi, 0)
-      chair(-5.5 + u, z + 0.85, 0, 0)
+      chair(-5 + u, z - 0.85, pi, 0)
+      chair(-5 + u, z + 0.85, 0, 0)
+    }
+    for (const u of [-0.7, 0.7]) {
+      k.box(steel, -5 + u, 0.88, z, 0.03, 0.22, 0.03)
+      k.box(lampShade, -5 + u, 1.1, z, 0.2, 0.26, 0.2)
     }
   }
-  plant(8.8, -13.8, 0)
-  plant(-8.9, -1, 0)
-  k.point(0, 9, -7, 60, 26, 0xfff1d8)
-  k.point(0, 4, -3, 25, 14, 0xffe8c8)
+  plant(9.1, -14.2, 0)
+  plant(-9.1, -0.8, 0)
+  k.point(5, 9, -7.5, 50, 26, 0xfff3e2)
+  k.point(-3, 4.6, -5, 22, 14, 0xfff1df)
 
   // =========================================================
   // Level 1 (1.2): platform hall and spine corridor.
@@ -444,7 +655,7 @@ export function hodgeHall() {
   const boardMap = new T.CanvasTexture(boardCanvas)
   boardMap.colorSpace = T.SRGBColorSpace
   const slides = [
-    ['Welcome to Hodge Hall', 'Kelley School of Business · Undergraduate Center'],
+    ['Discover our stories', 'The Kelley effect: go from student to momentum'],
     ['Prebys Career Services', 'Resume reviews and coaching · 2nd floor'],
     ['K-Cove', 'Peer help for the required technology courses'],
     ['Balance Room', 'Hammocks, yoga mats and quiet chairs · 1st floor'],
@@ -453,95 +664,160 @@ export function hodgeHall() {
   ]
   let slide = -1
   function drawSlide(i: number) {
+    // Styled after the board in Kelley's tour video: white field, red
+    // KELLEY mark, a red call to action and a strip of story tiles, shown
+    // across five tall panels.
     const c = boardCanvas.getContext('2d')!
-    const g = c.createLinearGradient(0, 0, 1024, 320)
-    g.addColorStop(0, '#8b0d1c')
-    g.addColorStop(1, '#4a0610')
-    c.fillStyle = g
-    c.fillRect(0, 0, 1024, 320)
-    c.fillStyle = '#ffffff14'
-    for (let x = 0; x < 1024; x += 6) c.fillRect(x, 0, 1, 320)
+    const w = boardCanvas.width,
+      h = boardCanvas.height
+    c.fillStyle = '#f2f2f0'
+    c.fillRect(0, 0, w, h)
+    c.fillStyle = '#990000'
+    c.fillRect(48, 52, 30, 44)
+    c.fillStyle = '#f2f2f0'
+    c.fillRect(56, 60, 5, 36)
+    c.fillRect(65, 60, 5, 36)
+    c.fillStyle = '#3a3a3a'
+    c.font = 'bold 50px Arial'
+    c.fillText('KELLEY SCHOOL OF BUSINESS', 92, 92)
+    c.font = '22px Georgia'
+    c.fillStyle = '#7a7a7a'
+    c.fillText(slides[i][1].toUpperCase(), 94, 124)
+    c.fillStyle = '#990000'
+    c.fillRect(w - 380, 140, 360, 34)
     c.fillStyle = '#fff'
-    c.font = 'bold 76px Georgia'
-    c.fillText(slides[i][0], 60, 150)
-    c.font = '36px Arial'
-    c.fillStyle = '#f3d9c9'
-    c.fillText(slides[i][1], 62, 220)
-    c.font = 'bold 30px Arial'
-    c.fillStyle = '#fff'
-    c.fillText('KELLEY', 870, 290)
+    c.font = 'bold 18px Arial'
+    c.fillText(slides[i][0].toUpperCase(), w - 368, 163)
+    c.fillStyle = '#2c2c2e'
+    c.fillRect(0, h - 120, w, 120)
+    for (let t = 0; t < 9; t++) {
+      c.fillStyle = ['#8a7d70', '#b7a58f', '#5b6670', '#9e8d7b', '#c8b9a6', '#6f6258'][(t + i) % 6]
+      c.fillRect(20 + t * 112, h - 104, 96, 90)
+      c.fillStyle = '#ffffff55'
+      c.beginPath()
+      c.arc(68 + t * 112, h - 70, 18, 0, 2 * pi)
+      c.fill()
+    }
+    c.fillStyle = '#00000055'
+    for (let x = 1; x < 5; x++) c.fillRect((x * w) / 5 - 1, 0, 2, h)
     boardMap.needsUpdate = true
   }
   const board = new T.MeshBasicMaterial({ map: boardMap })
-  k.box(iron, -2, h1 + 2.2, -23.85, 9.4, 2.9, 0.12)
-  k.flat(board, -2, h1 + 2.2, -23.76, 9.2, 2.8)
-  plaque('Kelley Interactive Board', -2, h1 + 0.6, -23.77)
+  // Oak surround and a raised-panel oak base under the screen wall.
+  k.box(iron, -2, h1 + 2.4, -23.85, 6.5, 2.2, 0.1)
+  k.flat(board, -2, h1 + 2.4, -23.78, 6.4, 2.1)
+  for (const s of [-1, 1]) k.box(oak, -2 + s * 3.4, h1 + 2.4, -23.8, 0.3, 2.5, 0.2)
+  k.box(oak, -2, h1 + 3.6, -23.8, 7.1, 0.3, 0.2)
+  k.box(oak, -2, h1 + 3.95, -23.55, 7.6, 0.25, 0.7)
+  k.box(oakDark, -2, h1 + 0.6, -23.8, 6.9, 1.2, 0.2)
+  for (let x = -4.95; x < 1; x += 1.18) k.box(oak, x, h1 + 0.6, -23.69, 1.0, 0.9, 0.03)
+  k.box(oak, -2, h1 + 1.24, -23.72, 7, 0.08, 0.35)
+  plaque('Kelley Interactive Board', 2.3, h1 + 1.7, -23.88)
   // Wood beams over the platform, under the second floor gallery.
   for (const x of [-9.85, 9.85]) k.box(oakDark, x, ceil1 - 0.3, -19.9, 0.3, 0.6, 0.3)
   k.box(oakDark, 0, ceil1 - 0.25, -20, 20, 0.5, 0.4)
 
   // South side rooms at level 1 (z -20 to -12).
-  wallX(-10, -20, -15, h1, top, oak)
+  wallX(-10, -20, -15, h1, top, cream)
   wallX(10, -20, -15, h1, top, stone, 0.5)
   wallZ(-20, 10, 12, h1, top)
   // K-Cove
   {
     const x0 = -22,
       x1 = -12
+    // Kelley tour video: red walls, white tile ceiling, light counters on
+    // brackets around the walls with monitors, gray carpet, wood door.
     floor(x0, x1, -20, -12, h1, carpet)
     room(x0, x1, -20, -12, h1)
     flat(-18, -16, -20.4, -19.6, h1)
     partition(-20, -36, -10, h1, ceil1, [[-18, -16], [-30, -28]], plaster, true)
-    wallX(x0, -20, -12, h1, ceil1)
-    wallX(x1, -20, -12, h1, ceil1)
+    wallX(x0, -20, -12, h1, ceil1, kRedWall)
+    wallX(x1, -20, -12, h1, ceil1, kRedWall)
     wallZ(-12, -36, -10, h1, ceil1)
+    k.box(kRedWall, (x0 + x1) / 2, (h1 + ceil1) / 2, -12.12, x1 - x0, ceil1 - h1, 0.04)
+    k.box(kRedWall, -20, (h1 + ceil1) / 2, -19.88, 4, ceil1 - h1, 0.04)
+    k.box(kRedWall, -14, (h1 + ceil1) / 2, -19.88, 4, ceil1 - h1, 0.04)
     ceiling(x0, x1, -20, -12, ceil1)
-    k.box(kelleyRed, (x0 + x1) / 2, h1 + 2.6, -12.15, 9.8, 1, 0.06)
-    k.label('K-COVE', (x0 + x1) / 2, h1 + 2.6, -12.2, 3, 0.7, pi, '#990000', '#ffffff', 'bold 90px Arial')
+    k.box(plaster, -17, (h1 + ceil1) / 2, -15.6, 0.6, ceil1 - h1, 0.6)
+    block(-17, -15.6, 0.6, 0.6, h1)
     sign('K-Cove · Technology help', -17, h1 + 2.55, -20.13, 3.2, pi)
-    // Peer help desk and computer benches.
-    table(-17, -13.2, 3.6, 0.8, h1, 0xe6e1d6, 0.95)
-    for (const u of [-18.2, -17, -15.8]) chair(u, -14.2, pi, h1, leather)
-    for (const z of [-18.6, -16.2]) {
-      table(-20.6, z, 0.8, 2.2, h1, 0xe6e1d6)
-      table(-13.4, z, 0.8, 2.2, h1, 0xe6e1d6)
-      for (const dz of [-0.55, 0.55]) {
-        for (const [x, f] of [[-20.75, 1], [-13.25, -1]] as const) {
-          k.box(iron, x - f * 0.25, h1 + 1.0, z + dz, 0.04, 0.34, 0.5)
-          k.box(monitorGlow, x - f * 0.22, h1 + 1.0, z + dz, 0.01, 0.3, 0.46)
-          chair(x + f * 0.7, z + dz, f > 0 ? -pi / 2 : pi / 2, h1)
-        }
+    k.box(oakDark, -17, h1 + 1.1, -12.17, 1, 2.2, 0.04)
+    // Counters around three walls, a monitor and a chair every 1.2 m.
+    const desk = (x: number, z: number, yaw: number, len: number) => {
+      const c = Math.cos(yaw),
+        sn = Math.sin(yaw)
+      k.box(counter, x, h1 + 0.76, z, len, 0.05, 0.62, 0, yaw)
+      for (let u = -len / 2 + 0.6; u < len / 2; u += 1.2) {
+        const px = x + c * u,
+          pz = z - sn * u
+        k.box(iron, px + sn * 0.2, h1 + 1.02, pz - c * 0.2, 0.5, 0.34, 0.04, 0, yaw)
+        k.box(monitorGlow, px + sn * 0.17, h1 + 1.02, pz - c * 0.17, 0.46, 0.3, 0.01, 0, yaw)
+        k.box(iron, px + sn * 0.24, h1 + 0.5, pz - c * 0.24, 0.04, 0.5, 0.25, 0, yaw)
+        chair(px - sn * 0.55, pz + c * 0.55, yaw + pi, h1, meshChair)
       }
+      block(x, z, Math.abs(c) * len + Math.abs(sn) * 0.62, Math.abs(sn) * len + Math.abs(c) * 0.62, h1, 0.05)
     }
+    desk(-21.4, -16.4, -pi / 2, 6.4)
+    desk(-12.6, -16.4, pi / 2, 6.4)
+    desk(-19.8, -12.6, pi, 2.6)
+    desk(-14.2, -12.6, pi, 2.6)
   }
   // Balance Room: hammocks, yoga mats, sound-canceling chairs.
   {
     const x0 = -34,
       x1 = -24
-    floor(x0, x1, -20, -12, h1, carpetWarm)
+    // Kelley tour video: dark slate walls with gray three-lobed acoustic
+    // tiles, wood floor, ring pendants, hammocks on steel stands, mats and
+    // pod chairs.
+    floor(x0, x1, -20, -12, h1, maple)
     room(x0, x1, -20, -12, h1)
     flat(-30, -28, -20.4, -19.6, h1)
-    wallX(x0, -20, -12, h1, ceil1)
-    wallX(x1, -20, -12, h1, ceil1)
+    wallX(x0, -20, -12, h1, ceil1, balanceWall)
+    wallX(x1, -20, -12, h1, ceil1, balanceWall)
+    k.box(balanceWall, -29, (h1 + ceil1) / 2, -12.12, 10, ceil1 - h1, 0.04)
+    k.box(balanceWall, -32, (h1 + ceil1) / 2, -19.88, 4, ceil1 - h1, 0.04)
+    k.box(balanceWall, -26, (h1 + ceil1) / 2, -19.88, 4, ceil1 - h1, 0.04)
     ceiling(x0, x1, -20, -12, ceil1, false)
-    k.box(glowing(0xffe2b8, 0.9), -29, ceil1 - 0.02, -16, 6, 0.02, 4)
-    sign('Balance Room', -29, h1 + 2.55, -20.13, 2.4, pi, '#4c6b5d')
-    k.box(0xa8c4b5, -29, h1 + 1.9, -12.12, 9.6, 3.6, 0.04)
-    k.label('BREATHE · REST · RESET', -29, h1 + 2.3, -12.16, 5, 0.5, pi, '#a8c4b5', '#2f4a3f', 'bold 60px Georgia')
-    for (const x of [-32, -29.6]) {
-      // Hammock on a steel stand.
-      for (const s of [-1, 1]) k.bar(steel, [x + s * 1.1, h1, -13.6], [x, h1 + 1.5, -13.6], 0.03)
-      k.box(hammock, x, h1 + 0.75, -13.6, 2, 0.08, 0.8, 0.03, 0, 0, 0)
-      k.bar(hammock, [x - 1, h1 + 1.3, -13.6], [x - 0.6, h1 + 0.8, -13.6], 0.02)
-      k.bar(hammock, [x + 1, h1 + 1.3, -13.6], [x + 0.6, h1 + 0.8, -13.6], 0.02)
-      block(x, -13.6, 2.4, 1, h1)
+    const lobes = new T.MeshStandardMaterial({
+      transparent: true,
+      roughness: 0.95,
+      map: paint(256, 256, (c, w, h) => {
+        c.fillStyle = '#9a9c98'
+        for (let i = 0; i < 9; i++) {
+          const cx = 40 + (i % 3) * 88 + (Math.floor(i / 3) % 2) * 30,
+            cy = 40 + Math.floor(i / 3) * 84
+          for (let a = 0; a < 3; a++) {
+            c.beginPath()
+            c.arc(cx + 16 * Math.cos(a * 2.094 + i), cy + 16 * Math.sin(a * 2.094 + i), 13, 0, 2 * pi)
+            c.fill()
+          }
+        }
+      }),
+    })
+    k.flat(lobes, -29, h1 + 2.6, -12.16, 9.6, 2.6, pi)
+    k.flat(lobes, x0 + 0.13, h1 + 2.6, -16, 7.6, 2.6, pi / 2)
+    for (const x of [-31, -27]) {
+      k.box(glowing(0xfff4e6, 1.3), x, ceil1 - 0.55, -16, 1.3, 0.04, 1.3)
+      k.bar(steel, [x, ceil1, -16], [x, ceil1 - 0.55, -16], 0.01)
     }
-    for (const x of [-33, -31.8, -30.6]) k.box([0x6c8fb3, 0x9b7cb6, 0x7fb08d][Math.round(x) % 3 ? 1 : 0], x, h1 + 0.01, -17.5, 0.7, 0.02, 1.8)
+    sign('Balance Room', -29, h1 + 2.55, -20.13, 2.4, pi, '#34403f')
+    for (const x of [-32, -29.6]) {
+      // Hammock on a curved steel stand.
+      for (const s of [-1, 1]) {
+        k.bar(steel, [x + s * 1.2, h1 + 0.05, -13.6], [x + s * 1.05, h1 + 1.5, -13.6], 0.035)
+        k.bar(steel, [x + s * 1.2, h1 + 0.05, -13.6], [x, h1 + 0.05, -13.6], 0.035)
+      }
+      k.box(hammock, x, h1 + 0.75, -13.6, 2, 0.08, 0.8, 0.03)
+      k.bar(hammock, [x - 1.05, h1 + 1.45, -13.6], [x - 0.95, h1 + 0.8, -13.6], 0.02)
+      k.bar(hammock, [x + 1.05, h1 + 1.45, -13.6], [x + 0.95, h1 + 0.8, -13.6], 0.02)
+      block(x, -13.6, 2.6, 1, h1)
+    }
+    for (const [i, x] of [-33, -31.8, -30.6].entries()) k.box([0x6c8fb3, 0x9b7cb6, 0x7fb08d][i], x, h1 + 0.01, -17.5, 0.7, 0.02, 1.8)
     for (const z of [-17.2, -15.3]) {
-      // Egg-shaped sound-canceling chairs.
+      // Pod chairs that shut out sound.
       const g = new T.SphereGeometry(0.75, 16, 12, 0, 2 * pi, 0, pi * 0.72)
       k.add(g, shell, -25.3, h1 + 0.95, z, -pi / 2, 0, 0)
-      k.box(0x6a8d7c, -25.3, h1 + 0.45, z, 0.9, 0.12, 0.9)
+      k.box(0x5d5f5c, -25.3, h1 + 0.45, z, 0.9, 0.12, 0.9)
       block(-25.3, z, 1.5, 1.5, h1, 0.05)
     }
   }
@@ -549,12 +825,17 @@ export function hodgeHall() {
   {
     const x0 = 19,
       x1 = 30
-    floor(x0, x1, -20, -12, h1)
+    // Kelley's café photo: dark open ceiling with round downlights, a red
+    // column and orange accent wall, wood floor, tall steel bar tables.
+    floor(x0, x1, -20, -12, h1, oakDark)
     room(x0, x1, -21, -12, h1)
-    wallX(x0, -20, -12, h1, ceil1)
+    wallX(x0, -20, -12, h1, ceil1, finish(0xc4512b, 0.85))
     wallX(x1, -24, -12, h1, ceil1)
-    wallZ(-12, x0, x1, h1, ceil1, oakDark)
-    ceiling(x0, x1, -20, -12, ceil1)
+    wallZ(-12, x0, x1, h1, ceil1, kRedWall)
+    k.box(0x2a2a2d, (x0 + x1) / 2, ceil1 + 0.05, -16, x1 - x0, 0.1, 8)
+    for (let x = x0 + 1.5; x < x1; x += 2.5) for (const z of [-18, -14.5]) k.box(glowing(0xfff1dc, 1.5), x, ceil1 - 0.01, z, 0.3, 0.02, 0.3)
+    k.box(kRedWall, 20.2, (h1 + ceil1) / 2, -19.4, 0.5, ceil1 - h1, 0.5)
+    block(20.2, -19.4, 0.5, 0.5, h1)
     k.box(oakDark, 24.5, ceil1 - 0.2, -20, 11, 0.4, 0.3)
     k.label('CAFÉ', 24.5, ceil1 - 0.2, -20.17, 2, 0.34, pi, '#3b2a20', '#f7e7cf', 'bold 80px Georgia')
     // Counter, pastry case, espresso machines and menu boards.
@@ -573,10 +854,15 @@ export function hodgeHall() {
     k.box(0xe9e4da, 29.4, h1 + 1, -16, 0.9, 2, 1.8)
     k.box(glowing(0xdceaf2, 0.9), 28.96, h1 + 1.1, -16, 0.02, 1.6, 1.6)
     block(29.4, -16, 0.9, 1.8, h1)
-    for (const [x, z] of [[21, -17.5], [23.5, -18], [21, -15]] as const) {
-      table(x, z, 0.8, 0.8, h1, 0xe9e4da)
-      chair(x - 0.7, z, -pi / 2, h1)
-      chair(x + 0.7, z, pi / 2, h1)
+    for (const [x, z] of [[21.6, -17.6], [23.8, -18.2], [21.6, -15.2]] as const) {
+      k.box(0xe9e4da, x, h1 + 1.05, z, 0.7, 0.04, 0.7)
+      k.box(steel, x, h1 + 0.52, z, 0.07, 1.04, 0.07)
+      k.box(steel, x, h1 + 0.02, z, 0.5, 0.03, 0.5)
+      for (const s of [-1, 1]) {
+        k.box(steel, x + s * 0.65, h1 + 0.38, z, 0.05, 0.76, 0.05)
+        k.box(0x2b2b2d, x + s * 0.65, h1 + 0.78, z, 0.38, 0.06, 0.38)
+      }
+      block(x, z, 1.7, 0.7, h1, 0.1)
     }
     k.point(25, h1 + 3, -16, 12, 10, 0xffe0b5)
   }
@@ -588,24 +874,25 @@ export function hodgeHall() {
     wallZ(-24, 22, 30, h1, ceil1)
     wallX(12, -30, -24, h1, ceil1)
     wallX(22, -30, -24, h1, ceil1)
-    wallZ(-30, 12, 22, h1, ceil1, oak)
+    wallZ(-30, 12, 22, h1, ceil1, cream)
     ceiling(12, 22, -30, -24, ceil1)
-    sign('Newsstand', 17, h1 + 2.9, -29.85, 2.2)
-    const papers = [
-      [0xf4f1e8, '#f4f1e8', 'The New York Times'],
-      [0xece6d6, '#ece6d6', 'The Wall Street Journal'],
-      [0xf6f2e9, '#f6f2e9', 'Financial Times'],
-    ]
-    for (const [i, [tone, css, title]] of papers.entries()) {
-      const x = 14.5 + i * 2.5
-      k.box(iron, x, h1 + 0.7, -29.5, 1.8, 1.4, 0.5)
-      for (let r = 0; r < 3; r++) {
-        k.box(tone as number, x, h1 + 0.3 + r * 0.42, -29.27, 1.5, 0.3, 0.06, 0, 0, -0.35)
-        k.label(title as string, x, h1 + 0.37 + r * 0.42, -29.22, 1.4, 0.12, 0, css as string, '#111', 'bold 46px Georgia')
-      }
-      block(x, -29.5, 1.8, 0.5, h1)
+    k.box(stone, 17, ceil1 - 0.4, -29.85, 10, 0.4, 0.12)
+    // Kelley's newsstand photo: ten black curved bins in a row along the
+    // wall, Wall Street Journal headers, a red IDS box and a potted tree.
+    for (let i = 0; i < 10; i++) {
+      const x = 13.4 + i * 0.68
+      k.box(iron, x, h1 + 0.45, -29.6, 0.62, 0.9, 0.5)
+      k.box(iron, x, h1 + 0.92, -29.75, 0.62, 0.1, 0.22)
+      k.label('THE WALL STREET JOURNAL.', x, h1 + 0.98, -29.63, 0.58, 0.06, 0, '#111', '#e8e4da', 'bold 30px Georgia')
+      k.box(0xe8e4da, x, h1 + 0.62, -29.44, 0.5, 0.36, 0.03, 0, 0, -0.5)
     }
+    block(16.5, -29.6, 7, 0.5, h1)
+    k.box(0xb31b1b, 12.7, h1 + 0.55, -29.5, 0.5, 1.1, 0.45)
+    k.label('ids', 12.7, h1 + 0.7, -29.26, 0.4, 0.2, 0, '#b31b1b', '#ffffff', 'bold 70px Georgia')
+    block(12.7, -29.5, 0.5, 0.45, h1)
+    plant(21.2, -29.3, h1)
     for (const x of [14, 20]) lounge(x, -26.2, 0, h1)
+    sign('Newsstand', 17, h1 + 2.9, -29.8, 2.2)
     plaque('Free daily papers for Kelley students', 17, h1 + 1.9, -29.8)
   }
   // Business/SPEA Library (north side, x -36 to -12).
@@ -613,9 +900,21 @@ export function hodgeHall() {
     const x0 = -36,
       x1 = -12,
       z0 = -38
-    floor(x0, x1, z0, -24, h1, carpet)
+    // Kelley tour video: round columns, an orange and olive band on the
+    // walls, a wood slat ceiling bay, low maple shelves, dark carpet.
+    floor(x0, x1, z0, -24, h1, libCarpet)
     room(x0, x1, z0, -24, h1)
     flat(-26, -20, -24.4, -23.6, h1)
+    for (const [x, z] of [[-30.5, -31.3], [-23, -31.3], [-15.5, -31.3]] as const) {
+      k.bar(plaster, [x, h1, z], [x, ceil1, z], 0.32, 0.32, 16)
+      block(x, z, 0.64, 0.64, h1, 0.05)
+    }
+    for (const [y, c] of [[2.45, 0xd9782d], [2.95, 0xb9b04a]] as const) {
+      k.box(c, x0 + 0.12, h1 + y, -31, 0.02, 0.5, 13.8)
+      k.box(c, (x0 + x1) / 2, h1 + y, z0 + 0.12, x1 - x0, 0.5, 0.02)
+    }
+    k.box(oak, -23, ceil1 - 0.15, -29.5, 9, 0.1, 6)
+    for (let x = -27.3; x < -18.6; x += 0.35) k.box(oakDark, x, ceil1 - 0.25, -29.5, 0.12, 0.12, 6)
     partition(-24, x0, x1, h1, ceil1, [[-26, -20]], plaster)
     wallZ(-24, -12, -10, h1, ceil1)
     wallX(x0, z0, -20, h1, ceil1)
@@ -625,7 +924,7 @@ export function hodgeHall() {
     ceiling(x0, x1, z0, -24, ceil1)
     k.label('BUSINESS / SPEA LIBRARY', -23, h1 + 2.65, -23.86, 5.4, 0.42, 0, '#2b2623', '#f6efe1', 'bold 66px Georgia')
     for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) studyTable(-31 + i * 4.6, -27.8 - j * 3.6, h1)
-    for (let i = 0; i < 5; i++) shelf(-33.5 + i * 3, -37.55, 2.6, h1)
+    for (let i = 0; i < 5; i++) shelf(-33.5 + i * 3, -37.55, 2.6, h1, 0, 3, maple)
     // Glass group study rooms along the east side, and a quiet room.
     for (const z of [-27.5, -31.5, -35.5]) {
       k.box(glass, -15.5, h1 + 1.4, z, 0.04, 2.8, 3.6)
@@ -696,7 +995,7 @@ export function hodgeHall() {
   flat(-41.15, 29.65, -23.65, -20.35, h2)
   ceiling(-41.5, 30, -24, -20, ceil2)
   // Gallery rail over the atrium.
-  railing([-10, -20], [10, -20], h2)
+  railing([-6, -20], [10, -20], h2)
   k.box(oak, 0, h2 - 0.25, -19.9, 20, 0.5, 0.3)
   // Wall over the Commons' north side up to level 2.
   wallX(-41.5, -24, -20, h2, ceil2)
@@ -715,15 +1014,29 @@ export function hodgeHall() {
     wallZ(-10, x0, x1, h2, ceil2)
     ceiling(x0, x1, -20, -10, ceil2)
     k.label('PREBYS CAREER SERVICES CENTER', -23, h2 + 2.65, -20.13, 5.4, 0.42, pi, '#990000', '#ffffff', 'bold 62px Georgia')
-    // Front desk, waiting lounge and a row of interview rooms.
-    k.box(oak, -23, h2 + 0.55, -15.6, 4, 1.1, 0.8)
-    k.box(0xf1ece2, -23, h2 + 1.12, -15.6, 4.1, 0.05, 0.9)
-    block(-23, -15.6, 4, 0.8, h2)
-    plaque('Check in here', -23, h2 + 0.75, -16.02, pi)
-    k.box(kelleyRed, -23, h2 + 2.1, -10.14, 7, 1.6, 0.05)
-    k.label('Find your path · Internships · Full-time · Coaching', -23, h2 + 2.1, -10.2, 6.6, 0.5, pi, '#990000', '#ffffff', '600 50px Arial')
-    for (const x of [-30.5, -29.4, -28.3]) lounge(x, -17.8, 0, h2)
-    for (const x of [-17, -15.9]) lounge(x, -17.8, 0, h2)
+    // Kelley tour video: the Powell Welcome Center desk under a two-screen
+    // wall, rows of striped benches back to back, tall windows on the west.
+    k.box(oak, -23, h2 + 0.55, -15.6, 4.4, 1.1, 0.8)
+    k.box(0xf1ece2, -23, h2 + 1.12, -15.6, 4.5, 0.05, 0.9)
+    block(-23, -15.6, 4.4, 0.8, h2)
+    k.label('POWELL WELCOME CENTER', -23, h2 + 0.62, -16.02, 2.8, 0.22, pi, '#6f4a2e', '#f3ead8', 'bold 56px Georgia')
+    k.box(iron, -23, h2 + 2.4, -14.95, 3.2, 1, 0.06)
+    k.label('Kelley Career Fair · Spring', -23, h2 + 2.4, -15.0, 3.1, 0.92, pi, '#14213a', '#f2efe8', 'bold 64px Arial')
+    for (let w = -32.5; w < -13; w += 1.4) {
+      k.box(daylit, w, h2 + 2, -10.05, 1.1, 3.4, 0.02)
+      k.box(mullion, w, h2 + 2, -10.1, 1.25, 3.55, 0.03)
+      k.box(daylit, w, h2 + 2, -10.12, 1.1, 3.4, 0.02)
+    }
+    const bench = (x: number, z: number) => {
+      for (const s of [-1, 1]) {
+        k.box(stripes, x, h2 + 0.44, z + s * 0.32, 2.4, 0.14, 0.56)
+        k.box(stripes, x, h2 + 0.78, z, 2.4, 0.56, 0.1)
+      }
+      k.box(oakDark, x, h2 + 0.2, z, 2.4, 0.36, 1.1)
+      block(x, z, 2.4, 1.2, h2)
+    }
+    for (const x of [-31, -27.6]) for (const z of [-18.4, -16.4]) bench(x, z)
+    for (const x of [-18.4, -15]) for (const z of [-18.4, -16.4]) bench(x, z)
     for (let i = 0; i < 5; i++) {
       const x = -32 + i * 4.4
       k.box(glass, x, h2 + 1.4, -13.2, 3.8, 2.8, 0.04)
@@ -745,9 +1058,10 @@ export function hodgeHall() {
     room(x0, x1, z0, -24, h2)
     for (const d of [-7, 7]) flat(d - 1, d + 1, -24.4, -23.6, h2)
     partition(-24, -10, 10, h2, ceil2, [[-8, -6], [6, 8]], plaster)
-    wallX(x0, z0, -24, h2, ceil2)
-    wallX(x1, z0, -24, h2, ceil2)
-    wallZ(z0, x0, x1, h2, ceil2, oak)
+    // Tour video: maroon seats, tall cherry panels on the walls.
+    wallX(x0, z0, -24, h2, ceil2, cherry)
+    wallX(x1, z0, -24, h2, ceil2, cherry)
+    wallZ(z0, x0, x1, h2, ceil2, cherry)
     ceiling(x0, x1, z0, -24, ceil2)
     plaque('2075', -9.2, h2 + 2.2, -23.88)
     plaque('2075', 8.8, h2 + 2.2, -23.88)
@@ -769,7 +1083,8 @@ export function hodgeHall() {
         k.box(0xddd6c8, cx, h2 + rise / 2, z + 0.2, 7, rise + 0.02, 1.3)
         k.box(oak, cx, h2 + rise + 0.76, z - 0.2, 7, 0.05, 0.5)
         k.box(oakDark, cx, h2 + rise + 0.4, z - 0.42, 7, 0.75, 0.05)
-        for (let i = 0; i < 8; i++) chair(cx - 3.1 + i * 0.88, z + 0.35, 0, h2 + rise, leather)
+        for (let i = 0; i < 8; i++) chair(cx - 3.1 + i * 0.88, z + 0.35, 0, h2 + rise, maroonFabric)
+        k.box(steel, side * 1.05, h2 + rise + 0.9, z, 0.05, 0.05, 1.3)
         blocks.push({ x0: cx - 3.6, x1: cx + 3.6, z0: z - 0.55, z1: z + 0.85, y: h2 })
       }
     }
@@ -799,6 +1114,12 @@ export function hodgeHall() {
       chair(-20.6 + i * 1.05, -28.4, 0, h2)
     }
     plaque('Office hours · Ask your professor', -27, h2 + 1.6, -24.12, pi)
+    // Glass trophy case with a red back by the suite door (tour video).
+    k.box(kRedWall, -14, h2 + 1.3, -23.95, 3, 2.4, 0.04)
+    k.box(glass, -14, h2 + 1.3, -23.55, 3, 2.4, 0.03)
+    for (const y of [0.7, 1.2, 1.7, 2.2]) k.box(glass, -14, h2 + y, -23.75, 3, 0.02, 0.38)
+    for (let i = 0; i < 7; i++) k.box([0xc9a24a, 0xd9d4c8, 0x7a5a3a][i % 3], -15.2 + (i % 4) * 0.8, h2 + 0.84 + Math.floor(i / 4) * 0.5, -23.78, 0.22, 0.26, 0.08)
+    block(-14, -23.75, 3, 0.4, h2, 0)
   }
   // Rooms east of the stair on level 2 are classrooms.
   wallZ(-20, 18, 30, h2, ceil2)
@@ -895,9 +1216,16 @@ export function hodgeHall() {
     flat(-1, 1, -20.4, -19.6, h3)
     // Soffit under the box, seen from the Commons.
     k.box(oak, 0, h3 - 0.5, (z0 + z1) / 2, 18.4, 0.7, z1 - z0 + 0.2)
-    partition(-20, -12, 12, h3, ceil3, [[-1, 1]], oak)
-    wallX(x0, z0, z1, h3, ceil3, oak)
-    wallX(x1, z0, z1, h3, ceil3, oak)
+    k.box(tile, 0, h3 - 0.86, (z0 + z1) / 2, 17.6, 0.04, z1 - z0 - 0.4)
+    // Architect Magazine's 2014 photo of the trading room and Kelley's tour
+    // video: tile ceiling, cream walls with an oak chair rail, oak framed
+    // glass, a wall of market screens, white desks with dual monitors.
+    partition(-20, -12, 12, h3, ceil3, [[-1, 1]], cream)
+    wallX(x0, z0, z1, h3, ceil3, cream)
+    wallX(x1, z0, z1, h3, ceil3, cream)
+    k.box(oak, 0, h3 + 0.9, z0 + 0.12, 18, 0.08, 0.04)
+    k.box(0xf7f7f5, -4, h3 + 1.7, z0 + 0.13, 3.2, 1.3, 0.03)
+    k.box(oakDark, -4, h3 + 1.7, z0 + 0.12, 3.35, 1.45, 0.02)
     // Window wall over the Commons: oak frame, glazing, deep sill.
     k.box(oak, 0, h3 + 0.5, z1, 18.2, 1, 0.3)
     k.box(oak, 0, ceil3 - 0.4, z1, 18.2, 0.8, 0.3)
@@ -909,27 +1237,46 @@ export function hodgeHall() {
     // Card reader beside the door: Investment Management Workshop students only.
     k.box(iron, 1.4, h3 + 1.2, -20.14, 0.12, 0.18, 0.04)
     k.box(glowing(0x31d16b, 1.3), 1.4, h3 + 1.25, -20.16, 0.04, 0.02, 0.01)
-    // Market wall at the east end and the ticker across the back wall.
-    k.box(iron, 8.85, h3 + 2, -17.3, 0.1, 2, 4.2)
+    // Market wall at the east end: six screens with red title bars.
+    k.box(iron, 8.85, h3 + 2.1, -17.3, 0.1, 1.9, 3.8)
     k.flat(screen(4, 2, (c, w, h) => {
-      c.fillStyle = '#06080b'
+      c.fillStyle = '#0b0d10'
       c.fillRect(0, 0, w, h)
-      c.strokeStyle = '#ffa028'
-      c.lineWidth = 3
-      for (let p = 0; p < 2; p++) {
-        c.beginPath()
-        let y = h * (0.5 + p * 0.2)
-        for (let x = 0; x < w / 2 - 20; x += 6) {
-          y += (random() - 0.48) * 9
-          c.lineTo(x + 10 + p * (w / 2), y)
-        }
-        c.stroke()
+      const titles = ["Kelley's Global Indices", 'Market movers', 'S&P 500', '10Y Treasury', 'Most active', 'Sectors']
+      for (let i = 0; i < 6; i++) {
+        const px = (i % 3) * (w / 3) + 4,
+          py = Math.floor(i / 3) * (h / 2) + 4,
+          pw = w / 3 - 8,
+          ph = h / 2 - 8
+        c.fillStyle = '#f2f2f0'
+        c.fillRect(px, py, pw, ph)
+        c.fillStyle = '#990000'
+        c.fillRect(px, py, pw, 22)
+        c.fillStyle = '#fff'
+        c.font = 'bold 14px Arial'
+        c.fillText(titles[i], px + 6, py + 16)
+        if (i === 2 || i === 3) {
+          c.fillStyle = '#c0392b'
+          c.beginPath()
+          c.moveTo(px, py + ph)
+          let y = py + ph * 0.6
+          for (let x = 0; x < pw; x += 6) c.lineTo(px + x, (y += (random() - 0.55) * 8))
+          c.lineTo(px + pw, py + ph)
+          c.fill()
+        } else
+          for (let r = 0; r < 7; r++) {
+            c.fillStyle = '#333'
+            c.font = '12px monospace'
+            c.fillText(['AAPL', 'MSFT', 'JPM', 'LLY', 'CMI', 'XOM', 'NVDA'][r], px + 8, py + 42 + r * 15)
+            c.fillStyle = random() > 0.45 ? '#1e8e3e' : '#c0392b'
+            c.fillText((random() * 4 - 2).toFixed(2) + '%', px + pw - 64, py + 42 + r * 15)
+          }
       }
-      c.fillStyle = '#fff'
-      c.font = 'bold 22px monospace'
-      c.fillText('S&P 500', 14, 26)
-      c.fillText('10Y UST', w / 2 + 14, 26)
-    }), 8.79, h3 + 2, -17.3, 4, 1.9, -pi / 2)
+    }), 8.79, h3 + 2.1, -17.3, 3.7, 1.8, -pi / 2)
+    for (const z of [-19.2, -15.4]) {
+      k.box(iron, 8.8, h3 + 3.2, z, 0.06, 0.5, 0.85)
+      k.box(0x1a2a3a, 8.76, h3 + 3.2, z, 0.01, 0.44, 0.78)
+    }
     const { mat: tickerMat, aspect } = led()
     const g = new T.PlaneGeometry(17, 0.3)
     const uvs = g.getAttribute('uv')
@@ -958,10 +1305,13 @@ export function hodgeHall() {
     k.box(oak, -29.5, h3 + 0.55, -27.6, 4.2, 1.1, 0.8)
     block(-29.5, -27.6, 4.2, 0.8, h3)
     plaque('Check in for your appointment', -29.5, h3 + 0.8, -27.18)
-    for (const x of [-18.2, -17.1, -16, -14.9]) lounge(x, -27.2, 0, h3)
+    for (const x of [-18.2, -17.5, -16.8, -16.1, -15.4]) {
+      chair(x, -26.6, 0, h3, stripes)
+      chair(x, -28.4, pi, h3, stripes)
+    }
+    blocks.push({ x0: -18.7, x1: -14.9, z0: -29, z1: -26, y: h3 })
+    for (const x of [-32.6, -26.4]) k.box(0x8e9091, x, h3 + 0.7, -27.7, 0.9, 1.4, 0.6)
     for (let i = 0; i < 6; i++) officeDoor(-32 + i * 3.6, -36, h3, 1, 'Advisor')
-    k.box(kelleyRed, -22.5, h3 + 2.95, -35.86, 6, 0.8, 0.05)
-    k.label('Every student is matched with an advisor', -22.5, h3 + 2.95, -35.82, 5.6, 0.4, 0, '#990000', '#ffffff', '600 48px Arial')
     k.point(-22.5, h3 + 3, -30, 14, 15)
   }
   // Study Abroad and Honors (south), one shared room.
@@ -1003,6 +1353,20 @@ export function hodgeHall() {
       c.font = 'bold 30px Georgia'
       c.fillText('Kelley abroad', 20, h - 20)
     }), -23, h3 + 1.9, -10.14, 7, 2.6, pi)
+    // Red wall with the white IU trident by the door (tour video).
+    k.flat(screen(1.5, 2, (c, w, h) => {
+      c.fillStyle = '#990000'
+      c.fillRect(0, 0, w, h)
+      c.fillStyle = '#f4efe6'
+      const u = w / 10
+      c.fillRect(4.4 * u, 2 * u, 1.2 * u, 7 * u)
+      for (const x of [2 * u, 6.8 * u]) c.fillRect(x, 2.4 * u, 1.2 * u, 3.6 * u)
+      c.fillRect(2 * u, 5.4 * u, 6 * u, 1 * u)
+      c.fillRect(3.4 * u, 8.4 * u, 3.2 * u, 0.8 * u)
+      c.fillRect(1.6 * u, 2 * u, 2 * u, 0.6 * u)
+      c.fillRect(6.4 * u, 2 * u, 2 * u, 0.6 * u)
+      c.fillRect(4 * u, 1.6 * u, 2 * u, 0.6 * u)
+    }), -12.14, h3 + 1.95, -15, 4.6, 3.9, -pi / 2)
     k.box(oak, -17.5, h3 + 0.55, -16.5, 3.4, 1.1, 0.8)
     block(-17.5, -16.5, 3.4, 0.8, h3)
     plaque('Honors', -17.5, h3 + 1.4, -16.92, pi)
