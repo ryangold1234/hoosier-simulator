@@ -13,6 +13,7 @@ const original = globalThis.fetch
 const noop = () => {}
 const ctx = new Proxy(
   {
+    measureText: s => ({width:44*s.length}),
     createLinearGradient: () => ({ addColorStop: noop }),
     getImageData: (_x, _y, w, h) => ({ data: new Uint8Array(4 * w * h) }),
   },
@@ -51,6 +52,39 @@ try {
   slope.dispose()
   pavement.children[0].geometry.dispose()
   await loadWorld()
+  const { northQuad } = await server.ssrLoadModule('/src/northQuad.ts')
+  const { finish } = await server.ssrLoadModule('/src/builder.ts')
+  const railway = new T.Group()
+  const tick = northQuad(railway)
+  const cars = railway.children.filter(c => c.castShadow && c.isMesh)
+  const gates = railway.children.filter(c => c.userData.east)
+  const lights = []
+  railway.traverse(c => { if(c.material?.color?.getHex() === 0x4a1010) lights.push(c) })
+  finish(railway)
+  assert.equal(cars.length,16)
+  assert.equal(gates.length,2)
+  assert.equal(lights.length,4)
+  const originalNow = Date.now
+  try {
+    const at = seconds => {
+      Date.now = () => seconds*1000
+      tick(1)
+      return cars[0].position.x
+    }
+    const start = at(8)
+    assert.equal(lights.filter(l=>l.material.emissive.getHex()===0xff2a1a).length,2)
+    assert(gates.every(g=>Math.abs(g.rotation.z)<.01))
+    const first = lights[0].material.emissive.getHex()
+    assert(at(8.6)>start)
+    assert.notEqual(lights[0].material.emissive.getHex(),first)
+    at(60)
+    assert(gates.every(g=>Math.abs(g.rotation.z)>1.5))
+    assert(lights.every(l=>!l.material.emissive.getHex()))
+    assert(at(218)>at(219))
+    at(275)
+    assert(gates.every(g=>Math.abs(g.rotation.z)<.01))
+    assert.equal(at(428),start)
+  } finally { Date.now = originalNow }
   const scene = new T.Scene()
   const camera = new T.PerspectiveCamera(59, 1.6, 0.06, 238)
   const stream = streamedWorld(scene)

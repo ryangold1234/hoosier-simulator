@@ -909,7 +909,7 @@ export function hodgeHall() {
     // Card reader beside the door: Investment Management Workshop students only.
     k.box(iron, 1.4, h3 + 1.2, -20.14, 0.12, 0.18, 0.04)
     k.box(glowing(0x31d16b, 1.3), 1.4, h3 + 1.25, -20.16, 0.04, 0.02, 0.01)
-    // Market wall at the east end and the ticker across the back wall.
+    // Static market charts at the east end. The scrolling strip belongs only in the bridge.
     k.box(iron, 8.85, h3 + 2, -17.3, 0.1, 2, 4.2)
     k.flat(screen(4, 2, (c, w, h) => {
       c.fillStyle = '#06080b'
@@ -930,12 +930,6 @@ export function hodgeHall() {
       c.fillText('S&P 500', 14, 26)
       c.fillText('10Y UST', w / 2 + 14, 26)
     }), 8.79, h3 + 2, -17.3, 4, 1.9, -pi / 2)
-    const { mat: tickerMat, aspect } = led()
-    const g = new T.PlaneGeometry(17, 0.3)
-    const uvs = g.getAttribute('uv')
-    for (let i = 0; i < uvs.count; i++) uvs.setX(i, (uvs.getX(i) * 17) / (0.3 * aspect))
-    k.box(iron, 0, ceil3 - 0.35, z0 + 0.14, 17.2, 0.4, 0.06)
-    k.add(g, tickerMat, 0, ceil3 - 0.35, z0 + 0.18)
     // Two rows of Bloomberg terminals with the aisle between them.
     for (const x of [-7, -4.6, 3.4, 5.8]) terminal(x, -19.3, h3, 1)
     for (const x of [-7, -4.6, -2.2, 0.2, 2.6, 5]) terminal(x, -15.25, h3, -1)

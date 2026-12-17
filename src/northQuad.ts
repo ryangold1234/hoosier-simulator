@@ -14,6 +14,7 @@
 // 75499438, 77661760 and their neighbours, read Dec 17 2026), projected the
 // same way as campus.json (UTM 16N). OSM tags the Fee Lane span as a rail
 // bridge over the road and Woodlawn as a gated level crossing.
+import { line } from './northQuadSite'
 import * as T from 'three/webgpu'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { add, box, m, material, rail, type Mat, type Point } from './builder'
@@ -419,19 +420,6 @@ function heatingPlant() {
 
 // --------------------------------------------------------------- Railroad ---
 // x, z and top of rail. Heights follow the surveyed terrain along the line.
-const line: [number, number, number][] = [
-  [215, -900, 19.35],
-  [257.3, -891.1, 19.6],
-  [359.16, -866.59, 20.7],
-  [480, -839.7, 20.05],
-  [600, -813, 20],
-  [642.53, -803.55, 19.95],
-  [677.6, -795.9, 20.15],
-  [760, -777.6, 20.45],
-  [820, -764.4, 21.3],
-  [880, -751, 22.3],
-  [935, -738.8, 23.15],
-]
 const crossingX = 257.3,
   crossingZ = -891.1
 const bridgeFrom = 642.53,

@@ -1,3 +1,4 @@
+import { nearTrack } from './northQuadSite'
 import { specialWall } from './streetData'
 import { streetSigns, streetWall, variant } from './frontage'
 import { shopWall } from './shopSites'
@@ -788,6 +789,10 @@ export function streamedWorld(scene: T.Scene) {
           (u > 770 && u < 909 && v > -546 && v < -464) ||
           (u > 840 && u < 857 && v > -558 && v < -425) ||
           (u > 181 && u < 201 && v > 5 && v < 16) ||
+          nearTrack(u, v) ||
+          (u > 532 && u < 595 && v > -700 && v < -644 &&
+            (Math.abs(u-562)<2 || Math.abs(v+692-(u-535)*44/57)<3 || Math.abs(v+650+(u-539)*47/50)<3)) ||
+          (u > 722 && u < 761 && v < -726 && v > -753) ||
           (u > 50 && u < 70 && v > 85 && v < 104) ||
           (u > -701 && u < -633 && v > -94 && v < -8) ||
           (u > 26 && u < 160 && v > -215 && v < -149) ||

@@ -41,6 +41,7 @@ import { arboretumView, carillonView, gateX, gateZ, towerX, towerZ } from './arb
 import { tenthStreet } from './tenth'
 import { kelley } from './kelley'
 import { godfrey } from './godfrey'
+import { surfaceLot, chilledWater, courtyards } from './quadGrounds'
 import { northQuad } from './northQuad'
 import { oneill } from './oneill'
 import './style.css'
@@ -1657,6 +1658,9 @@ async function init() {
     godfrey(root)
     tenthStreet()
   })
+  register(314, -933, chilledWater)
+  register(642, -665, courtyards)
+  register(740, -740, surfaceLot)
   register(640, -790, northQuad)
   register(gateX, gateZ, arboretum)
   register(towerX, towerZ, carillon)
