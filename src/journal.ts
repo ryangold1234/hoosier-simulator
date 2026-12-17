@@ -11,6 +11,7 @@ type Stop = {
   here: (name: string, x: number, z: number) => boolean
 }
 const stops: Stop[] = [
+  { id: 'gables', label: 'BuffaLouie’s at The Gables', hint: 'Finish a burger at 114 S Indiana Ave', view: 'GABLES', here: () => false },
   {
     id: 'gates',
     label: 'Sample Gates',
@@ -324,6 +325,7 @@ export function journal() {
     load()
     refresh()
   })
+  window.addEventListener('gables-meal', () => record('gables', 1))
   load()
   refresh()
   return (place: string, x: number, z: number) => {

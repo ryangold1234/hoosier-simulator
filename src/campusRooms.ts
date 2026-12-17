@@ -1,3 +1,4 @@
+import { gables } from './gables'
 import { alleyBar } from './alleyBar'
 import { rootCellar } from './rootCellar'
 import { kilroysSports } from './kilroysSports'
@@ -13,7 +14,8 @@ import { mediaSchool } from './mediaSchool'
 import { wrightDining } from './wrightDining'
 import { readHall } from './readHall'
 
-export function makeCampusRoom(kind: 'union' | 'dorm' | 'media' | 'wright' | 'read' | WalnutID, onEject:()=>void) {
+export function makeCampusRoom(kind: 'union' | 'dorm' | 'media' | 'wright' | 'read' | 'gables' | WalnutID, onEject:()=>void) {
+  if (kind === 'gables') return gables()
   if (kind === 'alley') return alleyBar()
   if (kind === 'cellar') return rootCellar()
   if (kind === 'sports') return kilroysSports()

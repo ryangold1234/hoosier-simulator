@@ -1,0 +1,12 @@
+#gablesMeal {
+  position: fixed; z-index: 6; bottom: max(12vh, 64px); left: 50%;
+  transform: translateX(-50%); width: min(440px, 86vw); padding: 14px;
+  color: #fff5db; background: #301d18f5; border: 1px solid #d19a63;
+  border-radius: 14px; text-align: center; font: 15px/1.35 system-ui;
+  max-height: 52vh; overflow: auto;
+}
+#gablesMeal:empty { display: none }
+#gablesMeal strong { display:block; font: bold 19px Georgia }
+#gablesMeal button { margin: 8px 3px 0; padding: 10px; background: #a5222d; color:white; border:1px solid #e69176; border-radius:8px; cursor:pointer }
+#gablesMeal button:hover { background:#c43239 }
+#gablesMeal[hidden] { display: none }

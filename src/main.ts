@@ -216,14 +216,15 @@ const nicksView=[-184.51,-6.7,0,9]
 const roomNames = {
   ...walnutNames,
   nicks:'Nick’s English Hut', union:'Indiana Memorial Union', dorm:'McNutt Quadrangle',
-  media:'The Media School', wright:'Wright Dining Hall', read:'Read Hall',
+  gables:'BuffaLouie’s · The Gables', media:'The Media School', wright:'Wright Dining Hall', read:'Read Hall',
 }
 type RoomID = keyof typeof roomNames
-const entryNames = { ...walnutNames, nicks:'Nick’s', union:'IMU', dorm:'McNutt', media:'Media School', wright:'Wright dining', read:'Read Hall party' }
+const entryNames = { ...walnutNames, gables:'BuffaLouie’s', nicks:'Nick’s', union:'IMU', dorm:'McNutt', media:'Media School', wright:'Wright dining', read:'Read Hall party' }
 const residenceCodes = { dorm: 'BL439', wright: 'BL237', read: 'BL227' }
 const residenceDoors = new Map<RoomID, number[]>()
 function interiorShortcut(id?: string): RoomID | undefined {
   if (id && Object.hasOwn(walnutNames,id.toLowerCase())) return id.toLowerCase() as keyof typeof walnutNames
+  if (id === 'GABLES') return 'gables'
   if (id === 'WRIGHT') return 'wright'
   if (id === 'READ') return 'read'
   if (id === 'IMU') return 'union'
@@ -245,6 +246,7 @@ let room:Interior|undefined, roomID:RoomID|undefined
 let localX=0,localY=0,localZ=0,returnYaw=0,returnPitch=0
 function roomDoor():RoomID|undefined {
   if(!outdoors())return
+  if (x > -36 && x < -22 && Math.abs(z - 63.8) < 4) return 'gables'
   if(Math.abs(x-206.84)<4.3 && z>=-200 && z< -158)return 'union'
   for (const [key, view] of residenceDoors)
     if (Math.hypot(x - view[0], z - view[1]) < (key === 'dorm' ? 22 : 16)) return key
@@ -825,6 +827,7 @@ function groupSpot():Spot{
  }
 }
 function roomView(id: RoomID) {
+  if (id === 'gables') return [-24, 63.8, 270, 9]
   const stop = walnutPins.find(p => p.id === id)
   if (stop) return stop.view
   if(id==='media')return franklinView
@@ -1112,7 +1115,7 @@ function events() {
     b.onclick=()=>{
       const [u,v,yaw,tilt]=site
       jump(u,v,yaw,tilt)
-      if (interior && (interior === 'wright' || interior === 'read' || Object.hasOwn(walnutNames,interior))) openRoom(interior)
+      if (interior && (interior === 'gables' || interior === 'wright' || interior === 'read' || Object.hasOwn(walnutNames,interior))) openRoom(interior)
       settings.close()
     }
   })
