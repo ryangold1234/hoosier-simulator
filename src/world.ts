@@ -252,6 +252,15 @@ export async function loadWorld(withParking = true) {
       if (inFootballBowl(x,z)) return !(dx < 0.5 && Math.abs(dz - 57) < 0.6)
       if (z - field[1] < 125 && (dx / 97) ** 2 + (dz / 132) ** 2 < 1.08) return false
     }
+    // Carve only the walkable floor out of the GIS shell, leaving the jambs solid.
+    if (x > 675 && x < 689 && z > -731 && z < -721.23) {
+      if (x < 678.75 && z > -725.5 && z < -722.7) return true
+      if (x < 679.7 && z > -724.78 && z < -723.22) return true
+      if (x > 679.62 && x < 688.49 && z > -725.48 && z < -722.56) return true
+      if (x > 683.38 && x < 684.62 && z > -727 && z < -725) return true
+      if (x > 682.32 && x < 688.49 && z > -730.5 && z < -726.45) return true
+      if (x >= 676.6) return false
+    }
     // BL451's GIS roof polygon spans the open space between the two modelled walls.
     if (x > 722.65 && x < 733.55 && z > -697.5 && z < -672)
       return Math.hypot(x-725,z+689) > .55 && Math.hypot(x-730,z+680) > .55

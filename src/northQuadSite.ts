@@ -1,6 +1,7 @@
 // Solid footprints for the north quad props built in northQuad.ts:
 // [x0, x1, z0, z1].
 export const northQuadBlocks: number[][] = [
+  [671.3,671.7,-726.7,-726.3], [671.3,671.7,-737.5,-737.1],
   [668.9, 670.1, -751, -742.5], // CONRAD PREBYS CENTER wall
   [645.2, 646.6, -745.3, -744.1], // garage monument sign
   [650.5, 651.9, -803.8, -799.5], // Fee Lane rail bridge piers

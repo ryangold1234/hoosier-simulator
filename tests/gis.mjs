@@ -48,6 +48,10 @@ try {
   const [[u,v],[r,s]] = segment
   const roadX = u + (r-u)*(endZ-v)/(s-v)
   assert(roadX-endX > 10 && walkable(roadX,endZ))
+  for (let x=657;x<=684;x+=.1) assert(walkable(x,-724),'double doors at '+x)
+  for (let z=-724;z>=-730;z-=.1) assert(walkable(684,z),'Prebys left turn at '+z)
+  for (const [x,z] of [[677,-722],[679,-725],[682,-726],[688,-726],[684,-731],[671.5,-726.5]])
+    assert(!walkable(x,z),'Prebys wall at '+[x,z])
   assert(quadTrees().length > 200)
   for(const [x,z] of [[701,-730],[545,-790],[588,-720],[300,-934],[725,-689],[730,-680]]) assert(!walkable(x,z))
   for(let z=-701;z<=-673;z++) assert(walkable(728,z),'courtyard at '+z)

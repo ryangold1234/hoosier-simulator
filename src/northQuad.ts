@@ -73,10 +73,9 @@ export const northQuadView = [650, -776, 140, 5] as const
 // ---------------------------------------------------------------- Prebys ---
 // Two tall floors over a ground level on the Fee Lane side. The west front
 // is a projecting bay: a pointed glass window wall under a steep gable whose
-// glazing carries a diamond lattice, between limestone wings. The entrance is
-// a recessed corner at the north end of the front, facing the small plaza
-// with the CONRAD PREBYS CENTER wall. Corner placement is unverified.
-function prebys(print: ReturnType<typeof lettering>) {
+// glazing carries a diamond lattice, between limestone wings. Entrance and
+// turn direction follow Ryan's Fee Lane photos and walkthrough.
+function prebys(print: ReturnType<typeof lettering>, root: T.Group) {
   const random = randomSource(452)
   const gy = 11.7,
     eave = 14,
@@ -85,10 +84,18 @@ function prebys(print: ReturnType<typeof lettering>) {
     box(mat, (x0 + x1) / 2, gy + (h + low) / 2, (z0 + z1) / 2, x1 - x0, h - low, z1 - z0, 0, 1, 0, 2.1)
     box(m.white, (x0 + x1) / 2, gy + h - 0.12, (z0 + z1) / 2, x1 - x0 + 0.24, 0.26, z1 - z0 + 0.24)
   }
-  // Main block, leaving the two-storey corner recess at its northwest corner.
-  slab(676.96, 720.18, -737, -721.23, eave)
-  slab(681.6, 720.18, -740.98, -737, eave)
-  box(stone, 679.28, gy + (eave + 8.2) / 2, -738.99, 4.64, eave - 8.2, 3.98, 0, 1, 0, 2.1)
+  // Split the lower slab around the passage and foyer, keeping the roof continuous.
+  slab(676.96, 720.18, -740.98, -731, eave)
+  slab(676.96, 682, -731, -726, eave)
+  slab(689, 720.18, -731, -721.23, eave)
+  box(stone,685.5,gy+9.35,-728.5,7,9.3,5)
+  {
+    const f=face(676.96,-739.4,W,gy)
+    for(const h of [2.3,7.15,11.55]){
+      f.b(pane,0,h,.06,.92,2.1,.12)
+      f.b(stone,0,h-1.14,.15,1.23,.16,.36)
+    }
+  }
   // North block, a little lower, stepping back from the plaza.
   slab(685.85, 717.14, -749, -740.98, eave - 1.6)
   slab(690.72, 717.14, -754.05, -748.9, eave - 1.6)
@@ -116,24 +123,73 @@ function prebys(print: ReturnType<typeof lettering>) {
     f.b(stone, 0, top - 1.1, 0.08, w, 0.22, 0.2, 1.08)
     f.b(stone, 0, 0.2, 0.1, w, 0.5, 0.24, 0.92)
   }
-  windows(face(676.96, -723.5, W, gy), 4.4, 2)
-  windows(face(683.8, -721.23, S, gy), 13.7, 3)
+  windows(face(684.9, -721.23, S, gy), 11.2, 3)
   windows(face(720.18, -731.1, E, gy), 19.7, 5)
   windows(face(685.85, -745, W, gy), 8, 2, eave - 1.6)
   windows(face(703.9, -754.05, N, gy), 26.4, 6, eave - 1.6)
   windows(face(717.14, -747.5, E, gy), 13, 3, eave - 1.6)
   windows(face(688.3, -749, N, gy), 4.8, 1, eave - 1.6)
 
-  // Corner entrance: deep stone reveals, an oak double door, a glass transom.
-  const door = face(681.6, -739, W, gy)
-  door.b(oak, 0, 1.45, 0.06, 2.3, 2.9, 0.12)
-  door.b(m.brass, -0.12, 1.3, 0.16, 0.05, 0.9, 0.06)
-  door.b(m.brass, 0.12, 1.3, 0.16, 0.05, 0.9, 0.06)
-  door.b(pane, 0, 3.6, 0.05, 2.3, 1.1, 0.05)
-  door.b(lit, 0, 7.7, 0.02, 3.6, 0.12, 0.6)
-  for (const k of [-1, 1]) door.b(stone, k * 1.75, 2.3, 0.15, 0.5, 4.6, 0.3, 0.95)
-  box(stone, 679.28, gy + 8.05, -737.15, 4.64, 0.3, 0.5)
-  box(stone, 677.2, gy + 3.9, -740.75, 0.5, 8.2, 0.5, 0, 0.95)
+  // Facing east from Fee, the entrance is on the right (south). Keep the
+  // corner pier free of the door swing. Hall depth and foyer are estimates.
+  const floor = 12
+  const wall = (mat: Mat, x0: number, x1: number, z0: number, z1: number, h0: number, h1: number) =>
+    box(mat, (x0+x1)/2, floor+(h0+h1)/2, (z0+z1)/2, x1-x0, h1-h0, z1-z0)
+  wall(stone,676.96,689,-726,-721.23,4.45,eave+0.14)
+  wall(stone,676.96,677.97,-722.38,-721.23,-1,4.46)
+  wall(stone,679.1,689,-722.1,-721.23,-1,4.46)
+  wall(stone,679.1,679.34,-726,-725.12,0,4.46)
+  wall(stone,679.1,679.34,-722.88,-722.1,0,4.46)
+  wall(stone,679.1,679.34,-725.12,-722.88,3.52,4.46)
+  wall(pane,679.19,679.25,-725.12,-722.88,2.85,3.52)
+  wall(oak,679.12,679.32,-725.16,-722.84,2.79,2.89)
+  wall(oak,679.12,679.32,-724.04,-723.96,2.84,3.52)
+  for(const z of [-725.14,-722.86]) wall(oak,679.12,679.32,z-.06,z+.06,0,3.56)
+  // Cream corridor with a left-hand opening through to the Prebys foyer.
+  wall(m.paving,676.4,689,-731,-721.23,-.4,.055)
+  wall(plant,679.34,689,-722.24,-722.1,0,4.46)
+  wall(plant,688.8,689,-731,-722.1,0,4.46)
+  wall(plant,679.34,689,-726,-722.1,3.94,4.46)
+  wall(plant,682,689,-731,-726,3.94,4.46)
+  for(const [a,b] of [[679.34,683],[685,689]]) {
+    wall(plant,a,b,-726.12,-725.86,0,3.95)
+    wall(oak,a,b,-725.87,-725.81,0,.13)
+  }
+  wall(plant,683,685,-726.12,-725.86,2.85,3.95)
+  for(const x of [683,685]) wall(oak,x-.07,x+.07,-726.17,-725.8,0,2.89)
+  wall(oak,682.93,685.07,-726.17,-725.8,2.78,2.92)
+  print('PREBYS CAREER CENTER',684,floor+3.35,-725.79,2.74,.37,S,'#782033','#fffaed','bold 76px Georgia')
+  wall(crimson,682,689,-731,-730.85,0,3.95)
+  print('CONRAD PREBYS CENTER',685.5,floor+1.93,-730.81,4.1,.52,S,'#782033','#fffaed','bold 76px Georgia')
+  for (const x of [678,681,684,687]) {
+    const h = x < 679 ? 4.42 : 3.91
+    wall(deckLight,x-.39,x+.39,-724.22,-723.78,h-.05,h+.04)
+    if(x>682) wall(deckLight,x-.39,x+.39,-728.82,-728.38,h-.05,h+.04)
+  }
+  for (const z of [-724.7,-723.98,-722.5]) {
+    box(m.iron,676.89,gy+7.58,z,.16,5.53,.52)
+    box(prism,676.78,gy+7.58,z,.08,5.34,.42)
+    for(const h of [6.6,9.65])box(mullion,676.71,gy+h,z,.12,.07,.5)
+    box(mullion,676.9,gy+11.97,z,.23,3.17,.55)
+    box(zinc,676.76,gy+11.97,z,.08,3.45,.05)
+  }
+  for(const h of [4.62,10.4]) box(stone,676.85,gy+h,-723.58,.38,.17,4.67)
+  // Both glazed leaves fold toward the hall as the walker approaches from either side.
+  const leaves = [-1,1].map(side=>{
+    const hinge = new T.Group()
+    hinge.name = 'Prebys entrance leaf'
+    hinge.position.set(679.22,floor,-724+side*1.1)
+    const part=(mat: Mat,y:number,z:number,w:number,h:number,d:number)=>{
+      const mesh=new T.Mesh(new T.BoxGeometry(w,h,d),mat)
+      mesh.position.set(0,y,-side*z)
+      hinge.add(mesh)
+    }
+    part(oak,1.42,.55,.09,2.78,1.09)
+    part(pane,1.75,.55,.105,1.71,.79)
+    part(m.brass,1.25,.99,.21,.62,.045)
+    root.add(hinge)
+    return hinge
+  })
 
   // Projecting bay and its pointed glass wall.
   const bay = face(675.7, -731.9, W, gy)
@@ -203,16 +259,24 @@ function prebys(print: ReturnType<typeof lettering>) {
   box(stone, 669.5, wy + 0.25, -746.75, 1.1, 1.3, 8.3, 0, 0.98)
   box(stone, 669.5, wy + 0.93, -746.75, 1.25, 0.12, 8.45, 0, 1.08)
   print('CONRAD PREBYS CENTER', 668.93, wy + 0.5, -746.75, 6.6, 0.42, W, '#d9d1c1', '#6c6457', '600 64px Georgia')
-  for (const z of [-722.5, -736, -752]) lamppost(667.2, z, W)
+  for (const z of [-726.5, -737.3]) lamppost(671.5, z, W, false)
+  lamppost(667.2, -752, W)
+  return (camera?: T.Camera) => {
+    if (!camera) return
+    const d = Math.hypot(camera.position.x-679.22,camera.position.z+724)
+    const t = Math.max(0,Math.min(1,(4.1-d)/2.4))
+    leaves.forEach((hinge,i)=>hinge.rotation.y = (i ? -1 : 1)*t*t*(3-2*t)*pi/2)
+  }
 }
 
 // Green IU lamppost with a crimson banner pair.
-function lamppost(x: number, z: number, a: number) {
+function lamppost(x: number, z: number, a: number, banners=true) {
   const y = level(x, z)
   rail(green, [x, y, z], [x, y + 4.6, z], 0.07, 0.07, 8)
   box(green, x, y + 0.35, z, 0.34, 0.7, 0.34)
   box(m.lamp, x, y + 4.9, z, 0.42, 0.55, 0.42)
   box(green, x, y + 5.22, z, 0.5, 0.1, 0.5)
+  if (!banners) return
   const cs = Math.cos(a),
     sn = Math.sin(a)
   for (const k of [-1, 1]) {
@@ -690,7 +754,7 @@ function train(root: T.Group): { cars: Car[]; length: number } {
 
 export function northQuad(root: T.Group) {
   const print = lettering(8)
-  prebys(print)
+  const doors = prebys(print,root)
   garage(print)
   heatingPlant()
   const path = track()
@@ -701,7 +765,8 @@ export function northQuad(root: T.Group) {
   const speed = 11.2,
     cycle = 210
   const crossAt = distanceTo(crossingX)
-  return (dt: number) => {
+  return (dt: number, camera?: T.Camera) => {
+    doors(camera)
     const now = Date.now() / 1000
     const n = Math.floor(now / cycle),
       t = now - n * cycle

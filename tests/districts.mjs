@@ -61,6 +61,14 @@ try {
   const lights = []
   railway.traverse(c => { if(c.material?.color?.getHex() === 0x4a1010) lights.push(c) })
   finish(railway)
+  const leaves = railway.children.filter(c=>c.name==='Prebys entrance leaf')
+  assert.equal(leaves.length,2)
+  const eye = new T.PerspectiveCamera()
+  for(const [x,angle] of [[670,0],[679,Math.PI/2],[685,0]]) {
+    eye.position.set(x,13.65,-724)
+    tick(.1,eye)
+    leaves.forEach((leaf,i)=>assert.equal(Math.abs(leaf.rotation.y),angle))
+  }
   assert.equal(cars.length,16)
   assert.equal(gates.length,2)
   assert.equal(lights.length,4)

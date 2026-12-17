@@ -19,6 +19,7 @@ try {
   await page.waitForFunction(() => !!window.walkStudy)
   for (const [name, pose] of Object.entries({
     prebys: [654, -755, 122, 8],
+    ...(process.argv[2]==='after' ? { entrance:[648,-732,90,12], hall:[681,-724,45,6] } : {}),
     garage: [660, -747, 229, 10],
     bridge: [660, -592, 0, 6],
     hodge: [720, -551, 345, 13],
@@ -26,6 +27,15 @@ try {
     chilled: [300, -962, 145, 8],
     rail: [658, -748, 0, 6],
   })) {
+    if(process.env.ONLY && !process.env.ONLY.split(',').includes(name))continue
+    if(name==='hall'){
+      const distances = await page.evaluate(()=>{
+        const g=window.walkStudy
+        g.jump(657,-724,90,0)
+        return [[1,0,27],[0,-1,5],[0,1,5],[-1,0,27]].map(([f,r,d])=>g.walk(f,r,d/6.48)*4)
+      })
+      for (const [i,d] of [27,5,5,27].entries()) assert(Math.abs(distances[i]-d)<.01,'Prebys walk '+distances)
+    }
     await page.evaluate((p) => window.walkStudy.jump(...p), pose)
     for (const time of ['afternoon', 'night']) {
       await page.evaluate((t) => {

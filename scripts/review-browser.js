@@ -9,7 +9,7 @@ const stops = gables ? [
   ['Mendoza', 'Stand, order Mendoza and eat. Exit and re-enter with E. Check the stairs and booth collisions.'],
   ['After dark', 'Check neon and windows. Walk back inside and compare light, legibility and FPS.', [-29,58,229,18]],
 ] : [
-  ['Prebys', 'Walk to the carved sign and recessed wood doors. Look up at the glass bay, diamonds and roof.', [654,-755,122,8]],
+  ['Prebys', 'Walk straight past the right green pole. Go through the double doors, then turn left under the Prebys sign. Walk back out.', [657,-724,90,4]],
   ['Northeast lot', 'Walk between the parking rows. Look for floating tires, sunken paint or trees in the aisle.', [739,-757,180,5]],
   ['Fee Lane Garage', 'Count six decks. Check the monument, lit openings and clearance bar on 11th.', [660,-747,229,10]],
   ['Heating plant', 'Check the silo, white wings and three stacks. Back up to compare heights.', [614,-762,300,15]],

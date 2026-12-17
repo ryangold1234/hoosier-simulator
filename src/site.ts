@@ -89,6 +89,10 @@ export function level(x: number, z: number) {
     const ceiling=z<6?6.92:z<14?8.7:z<22?10.49:12.26
     return Math.min(ground,ceiling)
   }
+  if (x>672 && x<692 && z> -734 && z< -718) {
+    const t=smooth(Math.min(x-672,692-x,z+734,-718-z)/3)
+    return ground+(12-ground)*t
+  }
   if (x>646 && x<656.5 && z> -545 && z< -537) {
     const t=smooth(Math.min(x-646,656.5-x,z+545,-537-z))
     return ground+(12.12-ground)*t

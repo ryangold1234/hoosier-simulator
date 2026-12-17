@@ -24,7 +24,7 @@ Open [North quad](http://127.0.0.1:4300/) or [BuffaLouie’s](http://127.0.0.1:4
 
 ## Quad route
 
-- [ ] 1–3 Prebys entrance, northeastern lot and Fee garage. Check floating tires, open decks, monument and 6′-10″ clearance sign.
+- [ ] 1–3 Prebys entrance, northeastern lot and Fee garage. From stop 1 walk east just right of the green pole through the double doors, turn left into the Prebys foyer and retrace your steps. Check floating tires, open decks, monument and 6′-10″ clearance sign.
 - [ ] 4–5 Heating plant and BL411. Confirm the stacks, silo and the chilled-water placement south of 13th against future photos.
 - [ ] 6–8 Fee bridge, Woodlawn gates and Eagleson endpoint. Allow up to 210 seconds for a train. Observe two units and 14 cars. The surveyed track ends west of Eagleson.
 - [ ] 9–12 East canopy, red courtyard, west paths and Cox. Walk the paths and look for trees blocking sightlines or pavement.
