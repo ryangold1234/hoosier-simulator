@@ -3,12 +3,17 @@
 // the exact band has not been photographed yet. To move it, change TICKER
 // below. Nothing else depends on these numbers.
 //
-// Symbols are real listings with illustrative prices that only scroll; the
-// board is not a market feed. The art is drawn here, no photo is used.
+// Prices come from /api/ticker every 60 s (src/tickerFeed.ts). By default
+// that is a simulated feed: real symbols, illustrative prices that drift.
+// A fork deployment can set TICKER_SOURCE=finnhub and FINNHUB_KEY to show
+// delayed Finnhub quotes instead (personal use licence, fork only). If the
+// route is missing or fails, the game simulates locally, so the band never
+// goes blank. The art is drawn here, no photo is used.
 import * as T from 'three/webgpu'
 import { texture, time, uv, vec2 } from 'three/tsl'
 import { atlasContext } from './atlas'
 import { add, box, material, type Point } from './builder'
+import { simulated, type Quote } from './tickerFeed'
 
 export const TICKER = {
   // 'inside' (Ryan, Dec 16): seen from the street through the windows, a
@@ -32,38 +37,29 @@ export const TICKER = {
   margin: 2.2,
   // Metres of text per second.
   speed: 1.15,
+  // Symbols shown, in order. Sent to /api/ticker, which accepts up to 30.
+  symbols: ['AAPL', 'MSFT', 'NVDA', 'AMZN', 'GOOGL', 'META', 'TSLA', 'JPM', 'XOM', 'UNH', 'HD',
+    'PG', 'MA', 'V', 'AVGO', 'COST', 'NFLX', 'AMD', 'CRM', 'ORCL', 'BAC'],
+  // Seconds between refreshes. Never lower than 60: the route is cached for
+  // 60 s at the edge, so polling faster gains nothing.
+  refresh: 60,
 }
 
-const quotes: [string, number, number][] = [
-  ['LLY', 812.4, 1.86],
-  ['CMI', 341.25, -0.72],
-  ['ELV', 388.9, 0.41],
-  ['SPY', 598.12, 0.33],
-  ['AAPL', 231.48, -0.58],
-  ['JPM', 241.07, 0.94],
-  ['GS', 578.6, 1.12],
-  ['MSFT', 446.31, 0.27],
-  ['BRK.B', 471.05, -0.14],
-  ['XOM', 112.36, -1.05],
-  ['NVDA', 138.82, 2.31],
-  ['DJIA', 42840.3, 0.18],
-]
+const W = 4096,
+  H = 64
 
-function board() {
-  const canvas = document.createElement('canvas')
-  const w = 4096,
-    h = 64
-  const c = atlasContext(canvas, w, h, 8192)
+function draw(c: CanvasRenderingContext2D, quotes: Quote[]) {
   c.fillStyle = '#050607'
-  c.fillRect(0, 0, w, h)
+  c.fillRect(0, 0, W, H)
   c.textBaseline = 'middle'
   let x = 30
-  for (const [sym, price, change] of quotes) {
-    const up = change >= 0
+  for (let i = 0; quotes.length && x < W - 40; i++) {
+    const { symbol, price, changePct } = quotes[i % quotes.length]
+    const up = changePct >= 0
     c.font = 'bold 40px Arial'
     c.fillStyle = '#f2ead2'
-    c.fillText(sym, x, 33)
-    x += c.measureText(sym).width + 16
+    c.fillText(symbol, x, 33)
+    x += c.measureText(symbol).width + 16
     c.font = 'bold 38px Arial'
     c.fillStyle = '#ffc861'
     const p = price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -83,20 +79,41 @@ function board() {
     }
     c.fill()
     x += 34
-    const d = (up ? '+' : '') + change.toFixed(2) + '%'
+    const d = (up ? '+' : '') + changePct.toFixed(2) + '%'
     c.fillText(d, x, 33)
     x += c.measureText(d).width + 70
-    if (x > w - 300) break
   }
   // Fine LED pitch so the band reads as a matrix from the sidewalk.
   c.fillStyle = '#00000059'
-  for (let i = 0; i < h; i += 4) c.fillRect(0, i, w, 1)
-  for (let i = 0; i < w; i += 4) c.fillRect(i, 0, 1, h)
+  for (let i = 0; i < H; i += 4) c.fillRect(0, i, W, 1)
+  for (let i = 0; i < W; i += 4) c.fillRect(i, 0, 1, H)
+}
+
+function board() {
+  const canvas = document.createElement('canvas')
+  const c = atlasContext(canvas, W, H, 8192)
   const map = new T.CanvasTexture(canvas)
   map.colorSpace = T.SRGBColorSpace
   map.wrapS = T.RepeatWrapping
   map.anisotropy = 8
-  return { map, aspect: w / h }
+  const show = (quotes: Quote[]) => {
+    if (!quotes.length) return
+    draw(c, quotes)
+    map.needsUpdate = true
+  }
+  show(simulated(TICKER.symbols).quotes)
+  // Poll the route; anything unusable keeps the band on the local simulation.
+  const poll = async () => {
+    let quotes: Quote[] = []
+    try {
+      const res = await fetch('/api/ticker?symbols=' + TICKER.symbols.join(','))
+      if (res.ok && res.headers.get('content-type')?.includes('json')) quotes = (await res.json()).quotes ?? []
+    } catch {}
+    show(quotes.length ? quotes : simulated(TICKER.symbols).quotes)
+  }
+  poll()
+  setInterval(poll, Math.max(60, TICKER.refresh) * 1000)
+  return { map, aspect: W / H }
 }
 
 let shared: { mat: T.MeshStandardNodeMaterial; aspect: number } | undefined
