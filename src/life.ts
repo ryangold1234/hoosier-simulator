@@ -18,7 +18,8 @@ import { gateX } from './arboretumSite'
 
 import { person, sunglasses } from './people'
 import * as T from 'three/webgpu'
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import type { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { gltfLoader } from './gltf'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
 import { chains, parts } from './streetParts'
 import { level, clamp, sunPosition, walkable, smooth } from './site'
@@ -347,7 +348,7 @@ const assets = new Map<Asset, ReturnType<GLTFLoader['loadAsync']>>()
 const kits = new Map<string, T.Texture>()
 function loadAsset(asset:Asset) {
   if (!assets.has(asset)) {
-    const model = new GLTFLoader().loadAsync('/life/'+asset+'.glb').then(gltf => {
+    const model = gltfLoader().loadAsync('/life/'+asset+'.glb').then(gltf => {
       // Downsample each shared map once, before any student or car clones
       // it and before the first GPU upload. GLTF color space stays intact.
       if (phone) gltf.scene.traverse(obj => {

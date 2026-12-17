@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs/promises'
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { gait, pedestrian, stepPedestrian, gatePath } from '../src/gait.ts'
 
 // The material maps are irrelevant to joint positions. Keep the original
@@ -12,7 +13,7 @@ globalThis.createImageBitmap = async () => ({ width: 1, height: 1 })
 
 for (const name of ['hoodie', 'hiker']) {
   const bytes = await fs.readFile(new URL('../public/life/' + name + '.glb', import.meta.url))
-  const { scene, animations } = await new GLTFLoader().parseAsync(new Uint8Array(bytes).buffer, '')
+  const { scene, animations } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(new Uint8Array(bytes).buffer, '')
   const actor = new T.Group()
   actor.add(scene)
   actor.updateMatrixWorld(true)
