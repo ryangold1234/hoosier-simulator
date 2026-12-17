@@ -1,3 +1,4 @@
+import { quadTrees } from './quadSite'
 import { attachStreets, type StreetData, type Front, type Link } from './streetData'
 import { studioWalls, studioTrees } from './studioSite'
 import { inFootballBowl } from './sideline'
@@ -49,6 +50,11 @@ export type District = {
 export const districts = new Map<number, District>()
 export const auditoriumView = [673.4, -213, 84, 12]
 const custom = [
+  [720.48,728,-586.23,-580.74],
+  [639,641.35,-666.3,-651.9],[679.1,681.48,-666.3,-651.9],
+  [675,720.72,-754.05,-710.15], [670.94,671.7,-742.4,-726],
+  [534.45,640.55,-739.72,-701], [643.55,644.45,-734.1,-727.9],
+  [278.64,349.36,-945.2,-920.8],
   [-769.67,-762.69,-25.81,-13.08], // Alley Bar beyond the larger shared GIS shell
   [-566.55,-562.06,9.39,11.2],[-557.44,-552.95,9.39,11.2], // FARM patio rails
   [109.81,112.19,-195.07,-192.93], // Dunn Meadow balloon basket
@@ -165,7 +171,7 @@ export async function loadWorld(withParking = true) {
   const interior = new Map<Poly, Poly[]>()
   for (const p of connections) data.roads.push({ name: '', type: 'footway', p })
   for (const r of data.roads) index(r.p, 10, (d) => d.roads.push(r))
-  for (const [x, z] of data.trees) region(Math.floor(x / unit), Math.floor(z / unit)).trees.push([x, z])
+  for (const [x, z] of [...data.trees,...quadTrees()]) region(Math.floor(x / unit), Math.floor(z / unit)).trees.push([x, z])
   for (const k of ['woods', 'water', 'fields'] as const)
     for (const p of data[k])
       index(p, 1, (d) => {
@@ -206,6 +212,7 @@ export async function loadWorld(withParking = true) {
       b.code !== 'BL153' &&
       b.code !== 'BL001C' &&
       b.code !== 'BL200C' &&
+      !['BL448','BL445','BL411'].includes(b.code || '') &&
       b.code !== 'BL450' &&
       b.code !== 'BL451' &&
       b.code !== 'BL452' &&
@@ -229,6 +236,11 @@ export async function loadWorld(withParking = true) {
     const tradeAccess = tradesAccess(x, z)
     if (tradeAccess !== undefined) return tradeAccess
     if (tennisBlocked(x,z)) return false
+    if(x>493 && x<607 && z< -756 && z> -827){
+      const a=x-543,b=z+792
+      if(Math.abs(.9763*a+.2163*b)<35.55 && Math.abs(.9763*b-.2163*a)<22.63)return false
+      if(Math.hypot(x-591,z+789)<8.2)return false
+    }
     if (luddyApproach(x, z) === null) return false
     const event = socialSpace(x,z)
     if (event !== undefined) return event
@@ -321,6 +333,11 @@ export function districtName(x: number, z: number) {
   if (Math.hypot(x - 136, z + 34) < 15) return 'Sundial Circle'
   if (Math.hypot(x - towerX, z - towerZ) < 45) return 'Metz Bicentennial Carillon'
   if (x > 555 && x < 755 && z > -557 && z < -380) return 'Cox Arboretum'
+  if(x>646&&x<760&&z< -709&&z> -768)return 'Conrad Prebys Center'
+  if(x>530&&x<646&&z< -700&&z> -755)return 'Fee Lane Garage'
+  if(x>497&&x<626&&z< -765&&z> -820)return 'Central Heating Plant'
+  if(x>260&&x<354&&z< -914&&z> -966)return 'Central Chilled Water Plant'
+  if(x>580&&x<646&&z< -600&&z> -700)return 'Godfrey Center'
   if (x >= 752 && x < 811 && z > -712 && z < -548) return 'O’Neill School · SPEA'
   if (x > 640 && x < 752 && z > -766 && z < -548) return 'Hodge Hall · Kelley'
   if (x >= 31 && x < 195 && z > -26 && z < 56) return 'Dunn’s Woods'

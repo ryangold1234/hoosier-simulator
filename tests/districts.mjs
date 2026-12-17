@@ -13,6 +13,7 @@ const original = globalThis.fetch
 const noop = () => {}
 const ctx = new Proxy(
   {
+    measureText: (s) => ({width: 44*s.length}),
     createLinearGradient: () => ({ addColorStop: noop }),
     getImageData: (_x, _y, w, h) => ({ data: new Uint8Array(4 * w * h) }),
   },
@@ -88,6 +89,24 @@ try {
   }
   assert.equal(counts[0], counts.at(-1), 'reconstruction changed after eviction')
   assert.ok(stream.stats().evicted > 0)
+  const { freight } = await server.ssrLoadModule('/src/quadRail.ts')
+  const { finish } = await server.ssrLoadModule('/src/builder.ts')
+  const { railZ, trainState, carCount } = await server.ssrLoadModule('/src/quadSite.ts')
+  const railway = new T.Group()
+  const tick = freight(railway)
+  finish(railway)
+  const cars = railway.children.filter(m => m.name.startsWith('INRD'))
+  assert.equal(cars.length, carCount)
+  for (const t of [0, 1, 22, 34, 71, 82, 108]) {
+    tick(t - (railway.userData.time || 0))
+    railway.userData.time = t
+    const state = trainState(t)
+    assert.equal(cars[0].position.x, state.x)
+    for(const car of cars) assert.equal(car.position.z,railZ(car.position.x))
+    const signals = railway.children.filter(m=>m.geometry?.type === 'CircleGeometry')
+    assert.equal(signals.length,4)
+    assert.equal(signals.filter(m=>m.material.color.getHex()===0xff1705).length,state.warning?2:0)
+  }
   console.log('District CPU assembly passed including five jumps and deterministic rebuild.', counts)
 } finally {
   globalThis.fetch = original
