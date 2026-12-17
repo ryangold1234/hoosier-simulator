@@ -1,19 +1,5 @@
-// Quote feed for the Fee Lane skywalk ticker. Plain TypeScript with no
-// browser or three.js imports, so the /api/ticker route and the tests can
-// load it as well as the game.
-//
-// Sources:
-// - 'simulated' (default, and what ships upstream): prices drift on their
-//   own from illustrative reference levels. No network, no key.
-// - 'finnhub' (fork only, opt in): delayed quotes from Finnhub's /quote
-//   endpoint, fetched server side in /api/ticker. Needs TICKER_SOURCE=finnhub
-//   and FINNHUB_KEY set in the deployment's environment, never in the repo.
-//   Finnhub's free plan is licensed for personal use only.
-// Any failure, timeout or empty answer falls back to the simulated feed,
-// marked source: 'simulated', so the band never goes blank.
-
 export type Quote = { symbol: string; price: number; changePct: number; marketTime: number }
-export type Feed = { source: 'simulated' | 'finnhub'; quotes: Quote[] }
+export type Feed = { source: 'simulated' | 'yahoo'; quotes: Quote[] }
 
 // Illustrative reference levels for the simulation. Not market data.
 const reference: Record<string, number> = {
@@ -76,62 +62,4 @@ export function simulated(symbols: readonly string[], now = Date.now()): Feed {
   }
 }
 
-type Fetch = (url: string, init?: RequestInit) => Promise<Response>
-
-async function withTimeout<T>(ms: number, run: (signal: AbortSignal) => Promise<T>) {
-  const ctrl = new AbortController()
-  const timer = setTimeout(() => ctrl.abort(), ms)
-  try {
-    return await run(ctrl.signal)
-  } finally {
-    clearTimeout(timer)
-  }
-}
-
-// One request per symbol. Any bad symbol or error fails the whole batch,
-// which then falls back to the simulation as a unit.
-export async function finnhub(symbols: readonly string[], key: string, get: Fetch, timeout = 4000): Promise<Feed> {
-  const quotes = await withTimeout(timeout, (signal) =>
-    Promise.all(
-      symbols.map(async (symbol) => {
-        const res = await get(
-          'https://finnhub.io/api/v1/quote?symbol=' + encodeURIComponent(symbol) + '&token=' + encodeURIComponent(key),
-          { signal },
-        )
-        if (!res.ok) throw Error('quote ' + symbol + ' ' + res.status)
-        const q = (await res.json()) as { c?: number; pc?: number; t?: number }
-        if (!q.c || !q.pc) throw Error('empty quote ' + symbol)
-        return {
-          symbol,
-          price: q.c,
-          changePct: Math.round(((q.c - q.pc) / q.pc) * 10000) / 100,
-          marketTime: q.t || 0,
-        }
-      }),
-    ),
-  )
-  if (!quotes.length) throw Error('no quotes')
-  return { source: 'finnhub', quotes }
-}
-
-export type Env = { TICKER_SOURCE?: string; FINNHUB_KEY?: string }
-
-// Shared by /api/ticker and the tests. The flag check comes first: with the
-// default configuration no network path runs at all.
-export async function tickerResponse(url: string, env: Env, get: Fetch = fetch, fallback: readonly string[] = []) {
-  const symbols = parseSymbols(new URL(url).searchParams.get('symbols'), fallback)
-  let feed: Feed
-  if (env.TICKER_SOURCE === 'finnhub' && env.FINNHUB_KEY) {
-    try {
-      feed = await finnhub(symbols, env.FINNHUB_KEY, get)
-    } catch {
-      feed = simulated(symbols)
-    }
-  } else feed = simulated(symbols)
-  return new Response(JSON.stringify(feed), {
-    headers: {
-      'Content-Type': 'application/json',
-      'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300',
-    },
-  })
-}
+export const tickerSymbols = Object.keys(reference)

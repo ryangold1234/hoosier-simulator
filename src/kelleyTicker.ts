@@ -1,35 +1,17 @@
 // Scrolling stock ticker on the Fee Lane skywalk between Godfrey and Hodge.
-// Placement is a best guess: Ryan reports tickers in or on the bridge, but
-// the exact band has not been photographed yet. To move it, change TICKER
-// below. Nothing else depends on these numbers.
-//
-// Prices come from /api/ticker every 60 s (src/tickerFeed.ts). By default
-// that is a simulated feed: real symbols, illustrative prices that drift.
-// A fork deployment can set TICKER_SOURCE=finnhub and FINNHUB_KEY to show
-// delayed Finnhub quotes instead (personal use licence, fork only). If the
-// route is missing or fails, the game simulates locally, so the band never
-// goes blank. The art is drawn here, no photo is used.
+// Fork only: TICKER_SOURCE=yahoo enables delayed quotes. Simulate locally if the route fails.
 import * as T from 'three/webgpu'
 import { texture, time, uv, vec2 } from 'three/tsl'
 import { atlasContext } from './atlas'
 import { add, box, material, type Point } from './builder'
-import { simulated, type Quote } from './tickerFeed'
+import { simulated, tickerSymbols, type Quote } from './tickerFeed'
 
 export const TICKER = {
-  // 'inside' (Ryan, Dec 16): seen from the street through the windows, a
-  // band runs along the top of the far wall inside the walkway. 'outside'
-  // mounts it on the exterior just under the cornice instead.
-  where: 'inside' as 'inside' | 'outside',
-  // Which long walls carry a band: 'south' faces Tenth Street, 'north'
-  // faces the Fee Lane garage. Inside, each band faces into the corridor.
-  faces: ['south', 'north'] as ('south' | 'north')[],
   // Centre height in metres above the Hodge ground floor datum in kelley.ts.
   // Inside: on the upper corridor's far wall, between the window heads
   // (10.9) and the ceiling (12.0). From Tenth Street it shows through the
   // near windows once you are roughly 60 m or more from the bridge.
   insideHeight: 11.5,
-  // Outside: on the stone parapet above the upper windows.
-  outsideHeight: 11.75,
   // LED face height and how far it stands off the wall.
   size: 0.44,
   proud: 0.08,
@@ -38,8 +20,7 @@ export const TICKER = {
   // Metres of text per second.
   speed: 1.15,
   // Symbols shown, in order. Sent to /api/ticker, which accepts up to 30.
-  symbols: ['AAPL', 'MSFT', 'NVDA', 'AMZN', 'GOOGL', 'META', 'TSLA', 'JPM', 'XOM', 'UNH', 'HD',
-    'PG', 'MA', 'V', 'AVGO', 'COST', 'NFLX', 'AMD', 'CRM', 'ORCL', 'BAC'],
+  symbols: tickerSymbols,
   // Seconds between refreshes. Never lower than 60: the route is cached for
   // 60 s at the edge, so polling faster gains nothing.
   refresh: 60,
@@ -106,10 +87,13 @@ function board() {
   const poll = async () => {
     let quotes: Quote[] = []
     try {
-      const res = await fetch('/api/ticker?symbols=' + TICKER.symbols.join(','))
+      const res = await fetch('/api/ticker?symbols=' + TICKER.symbols.join(','), { signal: AbortSignal.timeout(4000) })
       if (res.ok && res.headers.get('content-type')?.includes('json')) quotes = (await res.json()).quotes ?? []
     } catch {}
-    show(quotes.length ? quotes : simulated(TICKER.symbols).quotes)
+    const valid = Array.isArray(quotes) && quotes.length === TICKER.symbols.length &&
+      quotes.every((q, i) => q?.symbol === TICKER.symbols[i] && Number.isFinite(q.price) &&
+        q.price > 0 && Number.isFinite(q.changePct) && Number.isFinite(q.marketTime))
+    show(valid ? quotes : simulated(TICKER.symbols).quotes)
   }
   poll()
   setInterval(poll, Math.max(60, TICKER.refresh) * 1000)
