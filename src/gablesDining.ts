@@ -237,32 +237,89 @@ export function diningRoom() {
     ),
   )
   // Hand-drawn team portraits, trophy cases and framed season prints.
-  // Use one atlas for the many small frames on the gallery walls.
+  // One atlas of 24 distinct prints. Frames take the next print in a fixed
+  // stride, so neighbouring frames never repeat the same design.
+  const cells = 24,
+    columns = 4,
+    rows = cells / columns
+  const prints: [string, 'roster' | 'letter' | 'year' | 'pennant' | 'number', string][] = [
+    ['INDIANA', 'roster', 'FOOTBALL'],
+    ['NCAA CHAMPIONS', 'year', '1940'],
+    ['HOOSIERS', 'pennant', 'GO IU'],
+    ['ASSEMBLY HALL', 'letter', 'BASKETBALL'],
+    ['BLOOMINGTON', 'roster', 'BASEBALL'],
+    ['NCAA CHAMPIONS', 'year', '1953'],
+    ['MEMORIAL STADIUM', 'number', '12'],
+    ['LITTLE 500', 'pennant', 'BIKE RACE'],
+    ['HOOSIERS', 'roster', 'BASKETBALL'],
+    ['NCAA CHAMPIONS', 'year', '1976'],
+    ['CREAM & CRIMSON', 'letter', 'SINCE 1820'],
+    ['BIG TEN', 'pennant', 'CONFERENCE'],
+    ['INDIANA', 'number', '33'],
+    ['NCAA CHAMPIONS', 'year', '1981'],
+    ['HOOSIERS', 'roster', 'SOCCER'],
+    ['CHAMPIONS', 'letter', 'BASKETBALL'],
+    ['BLOOMINGTON', 'pennant', 'INDIANA'],
+    ['NCAA CHAMPIONS', 'year', '1987'],
+    ['INDIANA', 'roster', 'SOFTBALL'],
+    ['GAME DAY', 'number', '54'],
+    ['HOOSIER NATION', 'pennant', 'B-TOWN'],
+    ['INDIANA', 'letter', 'FOOTBALL'],
+    ['HOOSIERS', 'roster', 'WRESTLING'],
+    ['KIRKWOOD AVE', 'number', '11'],
+  ]
   const gallery = print(
-    paint(1536, 1024, (c) => {
-      for (let n = 0; n < 16; n++) {
+    paint(columns * 384, rows * 256, (c) => {
+      prints.forEach(([title, kind, detail], n) => {
         c.save()
-        c.translate((n % 4) * 384, Math.floor(n / 4) * 256)
-        c.fillStyle = ['#231b1a', '#6d3317', '#32201b', '#955427'][n % 4]
+        c.translate((n % columns) * 384, Math.floor(n / columns) * 256)
+        c.fillStyle = ['#231b1a', '#6d3317', '#32201b', '#955427', '#141414'][n % 5]
         c.fillRect(0, 0, 384, 256)
         c.fillStyle = n % 3 ? '#e8d6b4' : '#ba9257'
         c.fillRect(10, 10, 364, 236)
-        c.fillStyle = ['#643028', '#433a34', '#384756', '#8f1720'][n % 4]
+        c.fillStyle = ['#643028', '#433a34', '#384756', '#8f1720', '#2b3b2c', '#5a1a1f'][n % 6]
         c.fillRect(21, 21, 342, 214)
         c.textAlign = 'center'
         c.fillStyle = '#fce8ba'
         c.font = 'bold 24px Georgia'
-        c.fillText(['INDIANA', 'HOOSIERS', 'BLOOMINGTON', 'CHAMPIONS'][n % 4], 192, 51)
-        if (n % 4 === 3) {
+        c.fillText(title, 192, 51, 320)
+        if (kind === 'letter') {
           c.font = 'bold 112px Georgia'
           c.fillText('IU', 192, 166)
           c.font = 'bold 22px Georgia'
-          c.fillText('BASKETBALL', 192, 207)
+          c.fillText(detail, 192, 207)
+        } else if (kind === 'year') {
+          c.font = 'bold 92px Georgia'
+          c.fillText(detail, 192, 156)
+          c.font = 'bold 20px Georgia'
+          c.fillText('MEN’S BASKETBALL', 192, 200)
+        } else if (kind === 'pennant') {
+          c.fillStyle = n % 2 ? '#a5101f' : '#fff2ca'
+          c.beginPath()
+          c.moveTo(46, 78)
+          c.lineTo(340, 140)
+          c.lineTo(46, 202)
+          c.fill()
+          c.fillStyle = n % 2 ? '#fff2ca' : '#a5101f'
+          c.font = 'bold 34px Georgia'
+          c.textAlign = 'left'
+          c.fillText(detail, 64, 152, 220)
+        } else if (kind === 'number') {
+          c.fillStyle = '#b62328'
+          c.fillRect(122, 70, 140, 150)
+          c.fillRect(92, 70, 40, 50)
+          c.fillRect(252, 70, 40, 50)
+          c.fillStyle = '#fff2ca'
+          c.font = 'bold 76px Arial'
+          c.fillText(detail, 192, 180)
         } else {
+          c.font = 'bold 16px Georgia'
+          c.fillText(detail, 192, 228)
+          const perRow = 7 + (n % 3)
           for (let row = 0; row < 3; row++)
-            for (let j = 0; j < 9; j++) {
-              const x = 44 + j * 35 + (row % 2) * 10,
-                y = 78 + row * 49
+            for (let j = 0; j < perRow; j++) {
+              const x = 192 + (j - (perRow - 1) / 2) * 36 + (row % 2) * 8,
+                y = 74 + row * 48
               c.fillStyle = '#281e19'
               c.beginPath()
               c.arc(x, y, 11, 0, 2 * pi)
@@ -272,24 +329,27 @@ export function diningRoom() {
               c.arc(x, y + 3, 9, 0, 2 * pi)
               c.fill()
               c.fillStyle = n % 2 ? '#eee3ce' : '#b62328'
-              c.fillRect(x - 14, y + 13, 28, 32)
+              c.fillRect(x - 14, y + 13, 28, 28)
               c.fillStyle = n % 2 ? '#8a1920' : '#fff2ca'
-              c.font = 'bold 14px Arial'
-              c.fillText(String(1 + j + row * 10), x, y + 32)
+              c.font = 'bold 13px Arial'
+              c.fillText(String(1 + ((j * 7 + row * 13 + n * 5) % 99)), x, y + 31)
             }
         }
         c.restore()
-      }
+      })
     }),
   )
-  function frame(n: number, x: number, y: number, z: number, w: number, h: number, yaw = 0) {
+  let nextPrint = 0
+  function frame(_n: number, x: number, y: number, z: number, w: number, h: number, yaw = 0) {
+    // 7 is coprime with 24, so consecutive frames cycle through every print.
+    const n = (nextPrint++ * 7) % cells
     const plane = new T.PlaneGeometry(w, h),
       uv = plane.attributes.uv
     for (let i = 0; i < 4; i++)
       uv.setXY(
         i,
-        ((n % 4) + 0.005 + 0.99 * uv.getX(i)) / 4,
-        1 - (Math.floor((n % 16) / 4) + 0.995 - 0.99 * uv.getY(i)) / 4,
+        ((n % columns) + 0.005 + 0.99 * uv.getX(i)) / columns,
+        1 - (Math.floor(n / columns) + 0.995 - 0.99 * uv.getY(i)) / rows,
       )
     k.box(dark, x, y, z, w + 0.04, h + 0.04, 0.05, 0, yaw)
     k.add(plane, gallery, x + 0.028 * Math.sin(yaw), y, z + 0.028 * Math.cos(yaw), yaw)

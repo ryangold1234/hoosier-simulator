@@ -247,7 +247,8 @@ let room:Interior|undefined, roomID:RoomID|undefined
 let localX=0,localY=0,localZ=0,returnYaw=0,returnPitch=0
 function roomDoor():RoomID|undefined {
   if(!outdoors())return
-  if (x > -36 && x < -22 && Math.abs(z - 63.8) < 4) return 'gables'
+  // Gables facade is at x = -35.3 and the Indiana Ave curb near x = -33. Only the sidewalk in front of the doors counts.
+  if (x > -36 && x < -32.4 && Math.abs(z - 63.6) < 3.2) return 'gables'
   if(Math.abs(x-206.84)<4.3 && z>=-200 && z< -158)return 'union'
   for (const [key, view] of residenceDoors)
     if (Math.hypot(x - view[0], z - view[1]) < (key === 'dorm' ? 22 : 16)) return key
@@ -830,7 +831,7 @@ function groupSpot():Spot{
  }
 }
 function roomView(id: RoomID) {
-  if (id === 'gables') return [-24, 63.8, 270, 9]
+  if (id === 'gables') return [-34.2, 62.6, 270, 9]
   const stop = walnutPins.find(p => p.id === id)
   if (stop) return stop.view
   if(id==='media')return franklinView
