@@ -1,3 +1,6 @@
+import { prebys,feeGarage,utilities,courtyards } from './northQuad'
+import { freight } from './quadRail'
+import { railZ,railStart,railEnd } from './quadSite'
 import { studioName, staffHeight } from './studioSite'
 import { alleyFront, cellarFront } from './kirkwoodBars'
 import { walnutNames, walnutPins, walnutDoor } from './walnutSite'
@@ -1619,6 +1622,12 @@ async function init() {
   register(263, -125, union)
   register(845, -494, wells)
   register(769, -636, oneill)
+  register(697,-732,prebys)
+  register(588,-720,feeGarage)
+  register(552,-791,()=>utilities(false))
+  register(314,-933,()=>utilities(true))
+  register(642,-665,courtyards)
+  register(650,railZ(650),freight)
   register(697, -656, (root) => {
     kelley(root)
     godfrey(root)
@@ -1665,7 +1674,9 @@ async function init() {
     let builtHouse=false
     for (const item of destinations) {
       const { root } = item
-      const distance = Math.hypot(x - item.x, z - item.z)
+      const distance = item.setup === freight
+        ? Math.hypot(x - clamp(x,railStart,railEnd), z - railZ(x))
+        : Math.hypot(x - item.x, z - item.z)
       const range = item.housing ? (budget.tier===2 ? 248:345):item.setup === trades ? 340 : item.setup === museum ? 369 : item.setup === woodline ? 244 : 175
       const indoor = officeY !== undefined && !(officeY === second && z > doorZ - 4.8)
       // Do not build the pub interior and its patrons while spawning at
@@ -1686,7 +1697,7 @@ async function init() {
         item.built = true
         shadowDirty = true
       }
-      if (distance < 130) item.tick?.(dt, camera)
+      if (distance < 130 || item.setup === freight) item.tick?.(dt, camera)
     }
   }
   const entrance = new T.Group()

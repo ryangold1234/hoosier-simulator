@@ -1,3 +1,4 @@
+import { bridgeLength } from './quadSite'
 // Hodge Hall. Plan follows IU BL451 and the Fee Lane skywalk part of BL450.
 // Exterior reference: https://cpf.iu.edu/capital-projects/projects/major-new-building/hodge-hall-phase-1.html
 // Southwest entry: https://www.ipm.org/2020-01-14/us-news-and-world-report-ranks-kelley-school-of-business-number-1-among-online-mba-programs
@@ -313,7 +314,34 @@ export function kelley(root: T.Group) {
     f.b(stone, u, 4.04, 0.45, 5.14, 0.47, 1.46)
     for (const s of [-1, 1]) f.b(m.brass, u + s * 0.125, 2.17, 0.28, 0.043, 0.71, 0.14)
   }
-  bay.text('KELLEY SCHOOL OF BUSINESS', 0, 4.05, 1.19, 4.58, 0.41, '#85313a', '#fff9f0', 'bold 83px Georgia')
+  // Balustrade over the Tenth Street arcade, with turned stone balusters.
+  // The second porch sits east of the projecting bay.
+  const porch=face(724.24,-580.74,S)
+  mass(720.48,728,-586.23,-580.74,0)
+  mass(720.48,728,-586.23,-580.74,6.87,6.41)
+  portico(porch,7.52,level(724.24,-580))
+  for(const s of [-1,1]){
+    porch.b(stone,s*3.53,3.18,-2.7,.42,6.4,5.36)
+    porch.b(warm,s*2.8,2.75,.49,.21,.62,.24)
+  }
+  const terrace = porch
+  terrace.b(stone,0,7.92,.24,7.69,.17,.48)
+  for(let i=-9;i<=9;i++){
+    const u=i*.38
+    rail(stone,terrace.p(u,6.87,.24),terrace.p(u,7.32,.24),.105,.068,8)
+    rail(stone,terrace.p(u,7.32,.24),terrace.p(u,7.84,.24),.068,.12,8)
+  }
+  for(const side of [-1,1]){
+    bay.pier(side*2.46,13.4,.57,.58)
+    oriel.beam(stone,side*4.53,19.08,0,22.14,.095,.16,.35)
+  }
+  for(let i=-2;i<=2;i++){
+    const u=i*.82
+    for(const side of [-1,1]){
+      bay.beam(zinc,u,12.44,u+side*.4,12.82,.3,.085,.1)
+      bay.beam(zinc,u+side*.4,12.82,u,13.21,.3,.085,.1)
+    }
+  }
   // Lower return wings and the north annex share narrower limestone reveals.
   function rows(f: Front, w: number, n: number, h: number, count: number, baseY = -0.58) {
     const step = (h - baseY) / count,
@@ -382,23 +410,6 @@ export function kelley(root: T.Group) {
   }
   rows(face(681.46, -659.99, W), 20.06, 4, 4.31, 1)
   rows(face(681.46, -659.99, W), 20.06, 4, 14.81, 1, 10.86)
-  // Low rear classroom block and its roof service wing.
-  mass(690.63, 718.66, -721.24, -710.78, 8)
-  mass(676.96, 720.18, -740.98, -721.23, 7.92)
-  mass(690.74, 717.14, -754.05, -740.91, 7.8)
-  mass(685.86, 691.05, -748.89, -740, 7.73)
-  mass(676.91, 704.02, -738.11, -728.26, 9.92, 7.82)
-  rows(face(676.96, -731.1, W), 19.75, 4, 7.92, 2)
-  rows(face(683.73, -721.23, S), 13.52, 3, 7.92, 2)
-  rows(face(690.63, -716.08, W), 10.32, 2, 8, 2)
-  rows(face(720.18, -731.1, E), 19.75, 4, 7.92, 2)
-  rows(face(717.14, -747.53, E), 13.04, 3, 7.8, 2)
-  rows(face(703.94, -754.05, N), 26.4, 6, 7.8, 2)
-  for (const side of [-1, 1]) {
-    const f = face(690.465, side > 0 ? -728.26 : -738.11, side > 0 ? S : N)
-    f.b(slate, 0, 8.83, 0.09, 27.19, 1.75, 0.22)
-    for (let i = -13; i <= 13; i++) f.b(zinc, i, 8.83, 0.22, 0.086, 1.74, 0.18)
-  }
   // Elevated connection to Godfrey: two stories over Fee Lane on a shallow
   // segmental arch, split face end piers, and a smooth panel carved INDIANA
   // UNIVERSITY above the seal. Openings follow Ryan's photos of the south
@@ -407,8 +418,8 @@ export function kelley(root: T.Group) {
   // upper corridor and see the stock ticker along the top of the far wall.
   const deck = 4.67,
     roof = 12.6,
-    x0 = 639,
-    x1 = 681.48,
+    x0 = 660.23 - bridgeLength / 2,
+    x1 = 660.23 + bridgeLength / 2,
     zs = -652.04,
     zn = -666.19,
     lower = [6.1, 7.75],
@@ -431,6 +442,11 @@ export function kelley(root: T.Group) {
     len = x1 - x0,
     cz = (zs + zn) / 2,
     depth = zs - zn
+  // Short masonry landings join the measured 124 ft span to the GIS walls.
+  for (const [left,right] of [[639,x0],[x1,681.48]]) {
+    box(stone,(left+right)/2,y0+roof/2-1.5,cz,right-left,roof+3,depth+.34)
+    box(m.white,(left+right)/2,y0+roof-.1,cz,right-left,.26,depth+.65)
+  }
   box(stone, cx, y0 + deck + 0.3, cz, len, 0.6, depth, 0, 1, 0, 2.1)
   box(stone, cx, y0 + mid, cz, len, 0.44, depth - 0.5, 0, 1, 0, 2.1)
   box(stone, cx, y0 + (ceiling + roof) / 2, cz, len, roof - ceiling, depth, 0, 1, 0, 2.1)
@@ -494,7 +510,7 @@ export function kelley(root: T.Group) {
       f.b(stone, u, 8.85, 0.05, 1.34, 0.5, 0.12, 0.8 + random() * 0.14)
     }
     for (let i = 0; i < 12; i++) f.b(stone, -16.9 + i * 3.07, 11.75, 0.03, 3.03, 1.6, 0.08, 1.06)
-    f.b(stone, 0, roof - 0.12, 0.12, 42.84, 0.24, 0.38, 1.1)
+    f.b(stone, 0, roof - 0.12, 0.12, len + .36, 0.24, 0.38, 1.1)
     f.b(stone, 0, 3.6, 0.04, 37.4, 0.1, 0.1, 1.05)
     if (south) {
       f.b(stone, 0.9, 7.6, 0.06, 5.6, 3.3, 0.14, 1.12)
@@ -505,7 +521,7 @@ export function kelley(root: T.Group) {
       add(new T.TorusGeometry(0.36, 0.025, 6, 40), stone, f.p(0.9, 6.75, 0.17), 0.8)
     }
     // End piers: smooth and split face courses alternate up the full height.
-    for (const x of [640.51, 679.58]) {
+    for (const x of [x0+.83, x1-.83]) {
       const u = (x - 660.23) * (south ? 1 : -1)
       f.b(stone, u, (roof + 0.3 - 3.85) / 2, 0.23, 1.71, roof + 0.3 + 3.85, 0.76, 0.95)
       for (let y = -3.4; y < roof - 0.3; y += 1.25)
@@ -524,7 +540,7 @@ export function kelley(root: T.Group) {
       tickerBand(f.p(c - reach, h, v), f.p(c + reach, h, v), inside ? [-outward[0], -outward[1]] : outward)
     }
   }
-  for (const x of [640.43, 649.36, 657.27, 665.02]) {
+  for (const x of [643.43, 649.36, 657.27, 665.02]) {
     const d = x < 644 ? 6.46 : 3.49
     box(bronze, x, y0 + roof + 0.22, -659.15, 1.81, 0.44, d + 0.16)
     for (const k of [-1, 1]) {

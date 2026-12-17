@@ -1,3 +1,4 @@
+import {trackGrade} from './quadSite'
 import { tennisGround, woodlawn } from './tennisSite'
 import {seatingClear} from './streetSites'
 // Grid origin at the aerial opening. World axes are east, up, south, in metres.
@@ -108,7 +109,7 @@ export function level(x: number, z: number) {
     const v = smooth(Math.max((dx - 35) / 29, (dz - 69) / 31))
     return field[2] + v * (ground - field[2])
   }
-  return ground
+  return trackGrade(x,z,ground)
 }
 
 export const cameras = [

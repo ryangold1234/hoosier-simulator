@@ -25,12 +25,30 @@ try {
   const rows = [...districts.values()].flatMap((d) => d.blocks)
   for (const [code, name] of [
     ['BL451', 'Hodge Hall'],
+    ['BL448', 'Fee Lane'],
+    ['BL445', 'Heating Plant'],
+    ['BL411', 'Chilled Water Plant'],
     ['BL452', 'SPEA'],
   ]) {
     const b = buildings.find((b) => b.code === code)
     assert(b?.name.includes(name))
     assert(!rows.includes(b))
   }
+  const {bridgeLength, railZ, railY, trainState, crossings} = await vite.ssrLoadModule('/src/quadSite.ts')
+  const {level} = await vite.ssrLoadModule('/src/site.ts')
+  assert.equal(bridgeLength, 124 * .3048)
+  for(const x of crossings){
+    assert(railY(x) - level(x, railZ(x)) > 5, 'Road clearance at ' + x)
+    assert(walkable(x,railZ(x)), 'Overpass blocks street at ' + x)
+  }
+  assert(Math.abs(level(260,railZ(260))-railY(260)) < .25)
+  for(const [x,z] of [[701,-730],[545,-790],[588,-720],[300,-934]])assert(!walkable(x,z))
+  const arrival=(1400-560+260-139)/11.5
+  assert(trainState(arrival-4).warning)
+  assert(trainState(arrival+8).warning)
+  assert(!trainState(arrival+14).warning)
+  assert.notEqual(trainState(arrival).flash, trainState(arrival+.5).flash)
+  assert(Math.abs(trainState(arrival+1400/11.5).x-260)<1e-6)
   assert(!walkable(678, -603) && !walkable(775, -598))
   for (const [x, z] of [
     [644.5, -557.4],
